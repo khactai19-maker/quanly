@@ -710,7 +710,7 @@ body{font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;min-height:10
 .side.open{transform:none;visibility:visible;box-shadow:0 0 30px rgba(0,0,0,.4)}
 #shade{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:28;border:0;border-radius:0}#shade[hidden]{display:none}
 .brand{display:grid;grid-template-columns:42px 1fr;column-gap:11px;align-items:center;padding:4px 2px 2px}
-.brand::before{content:"KT";width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 17px/1 "Times New Roman",serif;color:var(--ac2);background:radial-gradient(circle at 30% 25%,#fff7d6,#f5b83d 70%,#d98e04);box-shadow:0 0 0 3px rgba(255,255,255,.18),0 4px 12px rgba(0,0,0,.25);animation:ktGlow 4s ease-in-out infinite}
+.brand .csgtImg{width:40px;margin:0 auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.3))}
 .brand b{font-size:17px;line-height:1.45;text-transform:uppercase}
 .ubox{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px}.ubox b,.ubox span{display:block;overflow-wrap:anywhere}.ubox span{font-size:13px;color:#d1fae5}
 .ubox button{width:100%;margin-top:9px;border:0;border-radius:8px;color:#3b2500;font-weight:700;background:linear-gradient(135deg,#fbbf24,#f59e0b);box-shadow:0 4px 12px rgba(245,158,11,.35)}
@@ -768,7 +768,7 @@ main.wide{max-width:1280px}
 <body>
 <div id="ktmark" aria-hidden="true"><svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"><defs><path id="ktArcTop" d="M76,200 A124,124 0 0 1 324,200"/><path id="ktArcBot" d="M48,200 A152,152 0 0 0 352,200"/></defs><g fill="none" stroke="#14532d"><circle cx="200" cy="200" r="190" stroke-width="10"/><circle cx="200" cy="200" r="172" stroke-width="3"/><circle cx="200" cy="200" r="108" stroke-width="4"/></g><g fill="#14532d" font-family="'Segoe UI',Roboto,Arial,sans-serif" font-weight="700"><text font-family="KTThuPhap,'Monotype Corsiva','URW Chancery L',cursive" font-weight="400" font-size="44" text-anchor="middle"><textPath href="#ktArcTop" startOffset="50%">Nguyễn Khắc Tài</textPath></text><text font-size="26" letter-spacing="4" text-anchor="middle"><textPath href="#ktArcBot" startOffset="50%">PC08 ĐẮK LẮK</textPath></text><text x="200" y="244" font-family="'Times New Roman',Times,serif" font-size="128" font-weight="900" text-anchor="middle" letter-spacing="-4">KT</text><path d="M30,200 l8,-6 l8,6 l-8,6z M354,200 l8,-6 l8,6 l-8,6z"/><path d="M146,266 h108" stroke="#14532d" stroke-width="4"/><path d="M200,114 l5,10 11,1.5 -8,7.5 2,11 -10,-5.5 -10,5.5 2,-11 -8,-7.5 11,-1.5z"/></g></svg></div>
 <div id="app"><p class="empty">Đang tải…</p></div>
-<div id="vndBar" aria-hidden="true"><div class="vndTrack"><div class="vndRun"><span>★</span><b class="c1">CHUYỂN ĐỔI SỐ,</b><b class="c2">ĐỔI MỚI SÁNG TẠO,</b><b class="c3">VÌ NHÂN DÂN PHỤC VỤ</b><span>★</span><b class="c1">CHUYỂN ĐỔI SỐ,</b><b class="c2">ĐỔI MỚI SÁNG TẠO,</b><b class="c3">VÌ NHÂN DÂN PHỤC VỤ</b><span>★</span><b class="c1">CHUYỂN ĐỔI SỐ,</b><b class="c2">ĐỔI MỚI SÁNG TẠO,</b><b class="c3">VÌ NHÂN DÂN PHỤC VỤ</b><span>★</span><b class="c1">CHUYỂN ĐỔI SỐ,</b><b class="c2">ĐỔI MỚI SÁNG TẠO,</b><b class="c3">VÌ NHÂN DÂN PHỤC VỤ</b></div><div class="vndRun"><span>★</span><b class="c1">CHUYỂN ĐỔI SỐ,</b><b class="c2">ĐỔI MỚI SÁNG TẠO,</b><b class="c3">VÌ NHÂN DÂN PHỤC VỤ</b><span>★</span><b class="c1">CHUYỂN ĐỔI SỐ,</b><b class="c2">ĐỔI MỚI SÁNG TẠO,</b><b class="c3">VÌ NHÂN DÂN PHỤC VỤ</b><span>★</span><b class="c1">CHUYỂN ĐỔI SỐ,</b><b class="c2">ĐỔI MỚI SÁNG TẠO,</b><b class="c3">VÌ NHÂN DÂN PHỤC VỤ</b><span>★</span><b class="c1">CHUYỂN ĐỔI SỐ,</b><b class="c2">ĐỔI MỚI SÁNG TẠO,</b><b class="c3">VÌ NHÂN DÂN PHỤC VỤ</b></div></div></div>
+<div id="vndBar" aria-hidden="true"><div class="vndTrack"><div class="vndRun"><span>★</span><b class="c1">TRẠM CẢNH SÁT GIAO THÔNG TUY AN</b><b class="c3">- PC08 ĐẮK LẮK</b><span>★</span><b class="c1">TRẠM CẢNH SÁT GIAO THÔNG TUY AN</b><b class="c3">- PC08 ĐẮK LẮK</b><span>★</span><b class="c1">TRẠM CẢNH SÁT GIAO THÔNG TUY AN</b><b class="c3">- PC08 ĐẮK LẮK</b><span>★</span><b class="c1">TRẠM CẢNH SÁT GIAO THÔNG TUY AN</b><b class="c3">- PC08 ĐẮK LẮK</b></div><div class="vndRun"><span>★</span><b class="c1">TRẠM CẢNH SÁT GIAO THÔNG TUY AN</b><b class="c3">- PC08 ĐẮK LẮK</b><span>★</span><b class="c1">TRẠM CẢNH SÁT GIAO THÔNG TUY AN</b><b class="c3">- PC08 ĐẮK LẮK</b><span>★</span><b class="c1">TRẠM CẢNH SÁT GIAO THÔNG TUY AN</b><b class="c3">- PC08 ĐẮK LẮK</b><span>★</span><b class="c1">TRẠM CẢNH SÁT GIAO THÔNG TUY AN</b><b class="c3">- PC08 ĐẮK LẮK</b></div></div></div>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status"></div>
 <script type="module">
@@ -829,6 +829,12 @@ const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toSt
 const fail = m => { throw Object.assign(new Error(m),{vi:true}); };
 const isAdmin = m => m.role==="admin";
 const can = (m,f) => isAdmin(m) || m.perms?.[f]===true;
+/* Quyền theo từng mục. Tài khoản cũ chưa có bảng quyền theo mục (mp) thì dùng quyền chung cho mọi mục */
+const MODS={data:"Dữ liệu",bcn:"Báo cáo ngày",lich:"Lịch trực, làm việc",cbcs:"Danh sách CBCS",dtcb:"ĐTCB tuyến, địa bàn",map:"Bản đồ"};
+const MODF={map:["xem"]};
+const CMOD={bomay:"cbcs",records:"data",reports:"bcn",lich:"lich",cbcs:"cbcs",dt:"dtcb",anh:"dtcb",anhfull:"dtcb",ct:"ct",tk:"ct"};
+const canM = (m,mod,f) => isAdmin(m) || (m.mp ? m.mp[mod]?.[f]===true : m.perms?.[f]===true);
+const permText = u => Object.entries(MODS).map(([k,t])=>{const f=Object.keys(FUNCS).filter(x=>(!MODF[k]||MODF[k].includes(x))&&canM(u,k,x)); return `${t}: ${f.length?f.map(x=>FUNCS[x]).join(", "):"không truy cập"}`;}).join("\n");
 const inScope = (m,r) => isAdmin(m) || m.scope==="all" || (m.scope==="unit" ? !!m.unitId && r.unitId===m.unitId : r.owner===m.username);
 
 /* ====== 2a. KHO DỮ LIỆU DÙNG THỬ (mất khi tải lại trang) ====== */
@@ -840,11 +846,11 @@ function demoBackend(){
     users:[mk("a","admin","Quản trị viên","admin",""),mk("b","quanly","Quản lý Tổ 1","quanly","t1"),mk("c","nhanvien","Nhân viên Tổ 1","nhanvien","t1"),mk("d","chixem","Người xem Tổ 2","chixem","t2")],
     records:[["Lập kế hoạch tuần","t1","quanly","Quản lý Tổ 1",1],["Tổng hợp số liệu tháng","t1","nhanvien","Nhân viên Tổ 1",0],["Kiểm tra thiết bị","t2","admin","Quản trị viên",2]]
       .map(([title,unitId,owner,ownerName,s],i)=>({...[[12.68,108.04],[13.28,109.26],[13.09,109.3]].map(([lat,lng])=>({lat,lng,ward:wardAt(lat,lng)}))[i],id:"r"+i,title,note:"Dữ liệu mẫu",status:STATUS[s],unitId,owner,ownerName,updatedAt:now-i*864e5})),
-    reports:[], apps:{}, ct:[], cbcs:[], lich:[], dt:[], anh:[], anhfull:{},
+    reports:[], apps:{}, ct:[], cbcs:[], bomay:[], lich:[], dt:[], anh:[], anhfull:{},
     logs:[]
   };
   const pass={a:"123456",b:"123456",c:"123456",d:"123456"}; let me=null,emit,subs=new Set();
-  const view=c=>(c==="dt"||c==="anh")?(me&&can(me,"xem")?db[c]:[]):c==="tk"?(me&&can(me,"xem")?db.ct:[]):(c==="ct"||c==="cbcs"||c==="lich")?(me&&can(me,"xem")?db[c]:[]):(c==="records"||c==="reports")?(me&&can(me,"xem")?db[c].filter(r=>inScope(me,r)):[]):c==="units"?db.units:me&&isAdmin(me)?db[c]:[];
+  const view=c=>(c==="dt"||c==="anh")?(me&&canM(me,CMOD[c],"xem")?db[c]:[]):c==="tk"?(me&&canM(me,CMOD[c],"xem")?db.ct:[]):(c==="ct"||c==="cbcs"||c==="bomay"||c==="lich")?(me&&canM(me,CMOD[c],"xem")?db[c]:[]):(c==="records"||c==="reports")?(me&&canM(me,CMOD[c],"xem")?db[c].filter(r=>inScope(me,r)):[]):c==="units"?db.units:me&&isAdmin(me)?db[c]:[];
   const bump=()=>{ if(me){me=db.users.find(u=>u.uid===me.uid); emit(me?.active?{state:"in",me:{...me}}:{state:"out"});} subs.forEach(s=>s.cb(view(s.c).map(x=>({...x})))); };
   const log=(action,target)=>db.logs.unshift({id:rid(),by:me.username,action,target,at:Date.now()});
   const adm=()=>isAdmin(me)||fail("Bạn không có quyền này.");
@@ -859,20 +865,21 @@ function demoBackend(){
     async removeUser(u){adm(); db.users=db.users.filter(x=>x.uid!==u.uid); log("Xóa tài khoản",u.username); bump();},
     async saveUnit(id,name){adm(); if(id)db.units.find(x=>x.id===id).name=name; else db.units.push({id:rid(),name}); log(id?"Đổi tên tổ":"Thêm tổ",name); bump();},
     async removeUnit(u){adm(); if(db.records.some(r=>r.unitId===u.id))fail("Tổ này còn dữ liệu nên chưa xóa được."); db.units=db.units.filter(x=>x.id!==u.id); log("Xóa tổ",u.name); bump();},
-    async saveRecord(old,d){ if(!can(me,old?"sua":"them"))fail("Bạn không có quyền này."); if(old)Object.assign(db.records.find(r=>r.id===old.id),d,{updatedAt:Date.now()}); else db.records.push({id:rid(),...d,owner:me.username,ownerName:me.name,updatedAt:Date.now()}); log(old?"Sửa dữ liệu":"Thêm dữ liệu",d.title); bump();},
-    async removeRecord(r){ if(!can(me,"xoa"))fail("Bạn không có quyền này."); db.records=db.records.filter(x=>x.id!==r.id); log("Xóa dữ liệu",r.title); bump();},
+    async saveRecord(old,d){ if(!canM(me,"data",old?"sua":"them"))fail("Bạn không có quyền này."); if(old)Object.assign(db.records.find(r=>r.id===old.id),d,{updatedAt:Date.now()}); else db.records.push({id:rid(),...d,owner:me.username,ownerName:me.name,updatedAt:Date.now()}); log(old?"Sửa dữ liệu":"Thêm dữ liệu",d.title); bump();},
+    async removeRecord(r){ if(!canM(me,"data","xoa"))fail("Bạn không có quyền này."); db.records=db.records.filter(x=>x.id!==r.id); log("Xóa dữ liệu",r.title); bump();},
     async getApp(id){ return db.apps[id]||null; },
-    async ctWrite(ops){ for(const o of ops){ const i=db.ct.findIndex(x=>x.id===o.id); if(o.del){ if(!can(me,"xoa"))fail("Bạn không có quyền này."); if(i>=0)db.ct.splice(i,1); } else { if(!can(me,i>=0?"sua":"them"))fail("Bạn không có quyền này."); const d={id:o.id,...o.doc,by:me.username,updatedAt:Date.now()}; i>=0?db.ct[i]=d:db.ct.push(d); } } bump(); },
+    async ctWrite(ops){ for(const o of ops){ const i=db.ct.findIndex(x=>x.id===o.id); if(o.del){ if(!canM(me,"ct","xoa"))fail("Bạn không có quyền này."); if(i>=0)db.ct.splice(i,1); } else { if(!canM(me,"ct",i>=0?"sua":"them"))fail("Bạn không có quyền này."); const d={id:o.id,...o.doc,by:me.username,updatedAt:Date.now()}; i>=0?db.ct[i]=d:db.ct.push(d); } } bump(); },
     async setApp(id,html,name){ adm(); db.apps[id]={html,name}; log("Cài phần mềm",name); },
-    async saveReport(old,d){ if(!can(me,old?"sua":"them"))fail("Bạn không có quyền này."); if(old)Object.assign(db.reports.find(r=>r.id===old.id),d,{updatedAt:Date.now()}); else db.reports.push({id:rid(),...d,unitId:me.unitId,owner:me.username,ownerName:me.name,updatedAt:Date.now()}); log(old?"Sửa báo cáo ngày":"Lưu báo cáo ngày",d.ngay+" · "+d.to); bump(); },
-    async dtSave(old,d){ if(!can(me,old?"sua":"them"))fail("Bạn không có quyền này."); if(old)Object.assign(db.dt.find(x=>x.id===old.id),d,{updatedAt:Date.now()}); else db.dt.push({id:"d"+rid(),...d,by:me.username,byName:me.name,updatedAt:Date.now()}); log(old?"Sửa ĐTCB":"Thêm ĐTCB",d.ten); bump(); },
-    async dtDel(x){ if(!can(me,"xoa"))fail("Bạn không có quyền này."); db.dt=db.dt.filter(y=>y.id!==x.id); for(const a of db.anh.filter(a=>a.ref===x.id))delete db.anhfull[a.id]; db.anh=db.anh.filter(a=>a.ref!==x.id); log("Xóa ĐTCB",x.ten); bump(); },
-    async anhAdd(meta,full){ if(!can(me,"them"))fail("Bạn không có quyền này."); const id="a"+rid(); db.anh.push({id,...meta,by:me.username,updatedAt:Date.now()}); db.anhfull[id]=full; bump(); },
+    async saveReport(old,d){ if(!canM(me,"bcn",old?"sua":"them"))fail("Bạn không có quyền này."); if(old)Object.assign(db.reports.find(r=>r.id===old.id),d,{updatedAt:Date.now()}); else db.reports.push({id:rid(),...d,unitId:me.unitId,owner:me.username,ownerName:me.name,updatedAt:Date.now()}); log(old?"Sửa báo cáo ngày":"Lưu báo cáo ngày",d.ngay+" · "+d.to); bump(); },
+    async dtSave(old,d){ if(!canM(me,"dtcb",old?"sua":"them"))fail("Bạn không có quyền này."); const id=old?old.id:"d"+rid(); if(old)Object.assign(db.dt.find(x=>x.id===old.id),d,{updatedAt:Date.now()}); else db.dt.push({id,...d,by:me.username,byName:me.name,updatedAt:Date.now()}); log(old?"Sửa ĐTCB":"Thêm ĐTCB",d.ten); bump(); return id; },
+    async dtDel(x){ if(!canM(me,"dtcb","xoa"))fail("Bạn không có quyền này."); db.dt=db.dt.filter(y=>y.id!==x.id); for(const a of db.anh.filter(a=>a.ref===x.id))delete db.anhfull[a.id]; db.anh=db.anh.filter(a=>a.ref!==x.id); log("Xóa ĐTCB",x.ten); bump(); },
+    async anhAdd(meta,full){ if(!canM(me,"dtcb","them"))fail("Bạn không có quyền này."); const id="a"+rid(); db.anh.push({id,...meta,by:me.username,updatedAt:Date.now()}); db.anhfull[id]=full; bump(); },
     async anhGet(id){ return db.anhfull[id]||null; },
-    async anhDel(a){ if(!can(me,"xoa"))fail("Bạn không có quyền này."); db.anh=db.anh.filter(x=>x.id!==a.id); delete db.anhfull[a.id]; log("Xóa ảnh",a.ghiChu||""); bump(); },
-    async lichWrite(id,doc,note){ const i=db.lich.findIndex(x=>x.id===id); if(!doc){ if(!can(me,"xoa"))fail("Bạn không có quyền này."); if(i>=0)db.lich.splice(i,1); } else { if(!can(me,i>=0?"sua":"them"))fail("Bạn không có quyền này."); const d={...doc,id,updatedAt:Date.now()}; i>=0?db.lich[i]=d:db.lich.push(d); } log(doc?"Phân công lịch":"Xóa lịch",note); bump(); },
-    async cbWrite(ops){ for(const o of ops){ const i=db.cbcs.findIndex(x=>x.id===o.id); if(o.del){ if(!can(me,"xoa"))fail("Bạn không có quyền này."); if(i>=0)db.cbcs.splice(i,1); } else { if(!can(me,i>=0?"sua":"them"))fail("Bạn không có quyền này."); const d={...o.doc,id:o.id,updatedAt:Date.now()}; i>=0?db.cbcs[i]=d:db.cbcs.push(d); } } if(ops.log)log(ops.log[0],ops.log[1]); bump(); },
-    async removeReport(r){ if(!can(me,"xoa"))fail("Bạn không có quyền này."); db.reports=db.reports.filter(x=>x.id!==r.id); log("Xóa báo cáo ngày",r.ngay+" · "+r.to); bump(); }
+    async anhDel(a){ if(!canM(me,"dtcb","xoa"))fail("Bạn không có quyền này."); db.anh=db.anh.filter(x=>x.id!==a.id); delete db.anhfull[a.id]; log("Xóa ảnh",a.ghiChu||""); bump(); },
+    async lichWrite(id,doc,note){ const i=db.lich.findIndex(x=>x.id===id); if(!doc){ if(!canM(me,"lich","xoa"))fail("Bạn không có quyền này."); if(i>=0)db.lich.splice(i,1); } else { if(!canM(me,"lich",i>=0?"sua":"them"))fail("Bạn không có quyền này."); const d={...doc,id,updatedAt:Date.now()}; i>=0?db.lich[i]=d:db.lich.push(d); } log(doc?"Phân công lịch":"Xóa lịch",note); bump(); },
+    async bmSave(d,note){ if(!canM(me,"cbcs","sua"))fail("Bạn không có quyền này."); db.bomay=[{id:"tram",...JSON.parse(JSON.stringify(d)),by:me.username,updatedAt:Date.now()}]; log(note||"Sửa sơ đồ bộ máy","Sơ đồ bộ máy"); bump(); },
+    async cbWrite(ops){ for(const o of ops){ const i=db.cbcs.findIndex(x=>x.id===o.id); if(o.del){ if(!canM(me,"cbcs","xoa"))fail("Bạn không có quyền này."); if(i>=0)db.cbcs.splice(i,1); } else { if(!canM(me,"cbcs",i>=0?"sua":"them"))fail("Bạn không có quyền này."); const d={...o.doc,id:o.id,updatedAt:Date.now()}; i>=0?db.cbcs[i]=d:db.cbcs.push(d); } } if(ops.log)log(ops.log[0],ops.log[1]); bump(); },
+    async removeReport(r){ if(!canM(me,"bcn","xoa"))fail("Bạn không có quyền này."); db.reports=db.reports.filter(x=>x.id!==r.id); log("Xóa báo cáo ngày",r.ngay+" · "+r.to); bump(); }
   };
 }
 
@@ -914,8 +921,8 @@ async function fireBackend(){
     async logout(){ unMe?.();unMe=null;me=null; emit({state:"out"}); await U.signOut(auth); },
     async changePass(o,n){ const u=auth.currentUser; await U.reauthenticateWithCredential(u,U.EmailAuthProvider.credential(u.email,o)); await U.updatePassword(u,n); if(me.mustChange)await F.updateDoc(D("users",u.uid),{mustChange:false}); },
     watch(c,cb){ let q=C(c);
-      if((c==="ct"||c==="tk"||c==="cbcs"||c==="lich"||c==="dt"||c==="anh")&&!can(me,"xem")){cb([]);return()=>{};}
-      if((c==="records"||c==="reports")&&!isAdmin(me)){ if(!can(me,"xem")){cb([]);return()=>{};} if(me.scope==="unit")q=F.query(q,F.where("unitId","==",me.unitId)); if(me.scope==="own")q=F.query(q,F.where("owner","==",me.username)); }
+      if((c==="ct"||c==="tk"||c==="cbcs"||c==="bomay"||c==="lich"||c==="dt"||c==="anh")&&!canM(me,CMOD[c],"xem")){cb([]);return()=>{};}
+      if((c==="records"||c==="reports")&&!isAdmin(me)){ if(!canM(me,CMOD[c],"xem")){cb([]);return()=>{};} if(me.scope==="unit")q=F.query(q,F.where("unitId","==",me.unitId)); if(me.scope==="own")q=F.query(q,F.where("owner","==",me.username)); }
       if(c==="logs")q=F.query(q,F.orderBy("at","desc"),F.limit(200));
       return F.onSnapshot(q,s=>cb(s.docs.map(d=>{const x=d.data({serverTimestamps:"estimate"}); for(const k of["at","updatedAt"])if(x[k]?.toMillis)x[k]=x[k].toMillis(); return c==="users"?{...x,uid:d.id}:{...x,id:d.id};})),e=>{cb([]);if(me)toast(viErr(e));}); },
     async saveUser(old,d,p){
@@ -936,12 +943,13 @@ async function fireBackend(){
       if(html.length<=250000)b.set(D("apps",id),{...t,html}); else { const n=Math.ceil(html.length/250000); for(let i=0;i<n;i++)b.set(D("apps",id+"_p"+i),{html:html.slice(i*250000,(i+1)*250000)}); b.set(D("apps",id),{...t,parts:n}); }
       log(b,"Cài phần mềm",name); await b.commit(); },
     async saveReport(old,d){ const b=F.writeBatch(db), t={updatedAt:F.serverTimestamp()}; if(old)b.update(D("reports",old.id),{...d,...t}); else b.set(D("reports",d.ngay+"_"+hashId(d.to+"|"+me.unitId)),{...d,...t,unitId:me.unitId,owner:me.username,ownerName:me.name}); log(b,old?"Sửa báo cáo ngày":"Lưu báo cáo ngày",d.ngay+" · "+d.to); await b.commit(); },
-    async dtSave(old,d){ const b=F.writeBatch(db), t={updatedAt:F.serverTimestamp()}; if(old)b.update(D("dt",old.id),{...d,...t}); else b.set(F.doc(C("dt")),{...d,...t,by:me.username,byName:me.name}); log(b,old?"Sửa ĐTCB":"Thêm ĐTCB",d.ten); await b.commit(); },
+    async dtSave(old,d){ const b=F.writeBatch(db), t={updatedAt:F.serverTimestamp()}; const r=old?D("dt",old.id):F.doc(C("dt")); if(old)b.update(r,{...d,...t}); else b.set(r,{...d,...t,by:me.username,byName:me.name}); log(b,old?"Sửa ĐTCB":"Thêm ĐTCB",d.ten); await b.commit(); return r.id; },
     async dtDel(x){ const ps=data.anh.filter(a=>a.ref===x.id), b=F.writeBatch(db); b.delete(D("dt",x.id)); for(const a of ps.slice(0,200)){ b.delete(D("anh",a.id)); b.delete(D("anhfull",a.id)); } log(b,"Xóa ĐTCB",x.ten); await b.commit(); },
     async anhAdd(meta,full){ const r=F.doc(C("anh")), b=F.writeBatch(db); b.set(D("anhfull",r.id),{data:full}); b.set(r,{...meta,by:me.username,updatedAt:F.serverTimestamp()}); await b.commit(); },
     async anhGet(id){ const s=await F.getDoc(D("anhfull",id)); return s.exists()?s.data().data:null; },
     async anhDel(a){ const b=F.writeBatch(db); b.delete(D("anh",a.id)); b.delete(D("anhfull",a.id)); log(b,"Xóa ảnh",a.ghiChu||""); await b.commit(); },
     async lichWrite(id,doc,note){ const b=F.writeBatch(db); if(doc)b.set(D("lich",id),{...doc,updatedAt:F.serverTimestamp()}); else b.delete(D("lich",id)); log(b,doc?"Phân công lịch":"Xóa lịch",note); await b.commit(); },
+    async bmSave(d,note){ const b=F.writeBatch(db); b.set(D("bomay","tram"),{...d,by:me.username,updatedAt:F.serverTimestamp()}); log(b,note||"Sửa sơ đồ bộ máy","Sơ đồ bộ máy"); await b.commit(); },
     async cbWrite(ops){ for(let i=0;i<ops.length;i+=400){ const b=F.writeBatch(db); for(const o of ops.slice(i,i+400)){ if(o.del)b.delete(D("cbcs",o.id)); else b.set(D("cbcs",o.id),{...o.doc,updatedAt:F.serverTimestamp()}); } if(ops.log&&i+400>=ops.length)log(b,ops.log[0],ops.log[1]); await b.commit(); } },
     async removeReport(r){ const b=F.writeBatch(db); b.delete(D("reports",r.id)); log(b,"Xóa báo cáo ngày",r.ngay+" · "+r.to); await b.commit(); }
   };
@@ -967,18 +975,18 @@ const opts=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${esc(k)}" ${k=
 const opts2=(a,v)=>a.map(([k,t])=>`<option value="${esc(k)}" ${k===v?"selected":""}>${esc(t)}</option>`).join("");
 const day=t=>t?new Date(t).toLocaleString("vi-VN",{dateStyle:"short",timeStyle:"short"}):"";
 let tt; const toast=m=>{$("#toast").textContent=m;clearTimeout(tt);tt=setTimeout(()=>$("#toast").textContent="",3500);};
-let meSig="", be, me=null, tab="data", data={users:[],units:[],records:[],reports:[],ct:[],cbcs:[],lich:[],dt:[],anh:[],logs:[]}, loaded={}, subs=[], subKey="", flt={q:"",st:""};
+let meSig="", be, me=null, tab="data", data={users:[],units:[],records:[],reports:[],ct:[],cbcs:[],bomay:[],lich:[],dt:[],anh:[],logs:[]}, loaded={}, subs=[], subKey="", flt={q:"",st:""};
 const unitName=id=>data.units.find(u=>u.id===id)?.name||"Chưa có tổ";
 const unitMap=()=>Object.fromEntries(data.units.map(u=>[u.id,u.name]));
 const demoBar=DEMO?'<div class="demo">Chế độ dùng thử: dữ liệu mất khi tải lại trang</div>':"";
 
 function onState(s){
   if(s.state==="out"&&!me&&!s.msg&&app.querySelector("input[name=u]")&&!app.querySelector("input[name=p2]"))return;
-  if(s.state!=="in"){ document.documentElement.style.cssText=""; bcnSrc=null; bcnFrame=null; qSrc=null; qFrame=null; ctOn=false; anhOn=false; anhFull={}; meSig=""; me=null; killMap(); focusRec=null; subs.forEach(f=>f()); subs=[];subKey="";data={users:[],units:[],records:[],reports:[],ct:[],cbcs:[],lich:[],dt:[],anh:[],logs:[]};loaded={};tab="data";flt={q:"",st:""}; if(dlg.open)dlg.close(); return s.state==="setup"?setupView():loginView(s.msg); }
+  if(s.state!=="in"){ document.documentElement.style.cssText=""; bcnSrc=null; bcnFrame=null; qSrc=null; qFrame=null; ctOn=false; anhOn=false; anhFull={}; meSig=""; me=null; killMap(); focusRec=null; subs.forEach(f=>f()); subs=[];subKey="";data={users:[],units:[],records:[],reports:[],ct:[],cbcs:[],bomay:[],lich:[],dt:[],anh:[],logs:[]};loaded={};tab="data";flt={q:"",st:""}; if(dlg.open)dlg.close(); return s.state==="setup"?setupView():loginView(s.msg); }
   const fresh=!me, sig=JSON.stringify(s.me); if(!fresh&&sig===meSig)return; meSig=sig; me=s.me;
-  const key=JSON.stringify([me.uid,me.role,me.scope,me.unitId,can(me,"xem")]);
+  const key=JSON.stringify([me.uid,me.role,me.scope,me.unitId,JSON.stringify(me.mp||me.perms)]);
   if(key!==subKey){ subs.forEach(f=>f()); subKey=key; loaded={}; ctOn=false; anhOn=false;
-    subs=["units","records","reports","cbcs","lich","dt",...(isAdmin(me)?["users","logs"]:[])].map(c=>be.watch(c,r=>{data[c]=r;loaded[c]=true;if(me)body();})); }
+    subs=["units","records","reports","cbcs","bomay","lich","dt",...(isAdmin(me)?["users","logs"]:[])].map(c=>be.watch(c,r=>{data[c]=r;loaded[c]=true;if(me)body();})); }
   if(!isAdmin(me)&&["users","units","logs"].includes(tab))tab="data";
   shell(); if(fresh&&me.mustChange)passDialog(true);
 }
@@ -1034,7 +1042,7 @@ async function bcnPage(m){
         if(new Blob([h]).size>1000000)fail("File quá lớn (tối đa khoảng 1 MB).");
         await be.setApp("bcn",h,f.name); bcnSrc=h; toast("Đã cài phần mềm Báo cáo ngày"); if(tab==="bcn")page(); }
       catch(x){ toast(viErr(x)); } }; }
-  if(!can(me,"xem")){ $("#bcnBox").innerHTML='<p class="empty">Bạn chưa được cấp quyền xem dữ liệu.</p>'; return; }
+  if(!canM(me,"bcn","xem")){ $("#bcnBox").innerHTML='<p class="empty">Bạn chưa được cấp quyền xem dữ liệu.</p>'; return; }
   if(!bcnSrc){ try{ bcnSrc=(await be.getApp("bcn"))?.html||null; }catch(x){ if(tab==="bcn"&&$("#bcnBox"))$("#bcnBox").innerHTML=`<p class="empty">${esc(viErr(x))}</p>`; return; } }
   if(tab!=="bcn"||!$("#bcnBox"))return;
   if(!bcnSrc){ $("#bcnBox").innerHTML=`<p class="empty">${isAdmin(me)?"Chưa cài phần mềm. Bấm “Cài hoặc cập nhật phần mềm” rồi chọn file Báo cáo ngày.html.":"Admin chưa cài phần mềm Báo cáo ngày."}</p>`; return; }
@@ -1066,8 +1074,8 @@ window.QLCT={
 async function qSync(m){
   const cur=Object.fromEntries(data.ct.map(d=>[d.id,d])), nv=qFlat(m), ops=[]; let deny="";
   for(const id in nv){ const c=cur[id]; if(c&&c.data===nv[id].data)continue; if(nv[id].data.length>900000){deny="Một mục quá lớn, không lưu lên máy chủ được.";continue;}
-    if(!can(me,c?"sua":"them")){deny="Bạn không có quyền "+(c?"sửa":"thêm")+" dữ liệu.";continue;} ops.push({id,doc:nv[id]}); }
-  for(const id in cur) if(!(id in nv)&&cur[id].s!=="m"){ if(!can(me,"xoa")){deny="Bạn không có quyền xóa dữ liệu.";continue;} ops.push({id,del:true}); }
+    if(!canM(me,"bcn",c?"sua":"them")){deny="Bạn không có quyền "+(c?"sửa":"thêm")+" dữ liệu.";continue;} ops.push({id,doc:nv[id]}); }
+  for(const id in cur) if(!(id in nv)&&cur[id].s!=="m"){ if(!canM(me,"bcn","xoa")){deny="Bạn không có quyền xóa dữ liệu.";continue;} ops.push({id,del:true}); }
   try{ if(ops.length)await be.ctWrite(ops); }catch(x){ deny=viErr(x); }
   if(deny){ toast("Không lưu được lên máy chủ: "+deny); qPush(true); }
 }
@@ -1166,7 +1174,7 @@ async function qPage(m){
         if(new Blob([h]).size>9000000)fail("File quá lớn (tối đa khoảng 9 MB).");
         toast("Đang cài phần mềm…"); await be.setApp(QAPP,h,f.name); qSrc=h; toast("Đã cài phần mềm Thiết bị KTNV"); if(tab==="qlct")page(); }
       catch(x){ toast(viErr(x)); } }; }
-  if(!can(me,"xem")){ $("#qBox").innerHTML='<p class="empty">Bạn chưa được cấp quyền xem dữ liệu.</p>'; return; }
+  if(!canM(me,"ct","xem")){ $("#qBox").innerHTML='<p class="empty">Bạn chưa được cấp quyền xem dữ liệu.</p>'; return; }
   if(!ctOn){ ctOn=true; subs.push(be.watch(QCOL,r=>{data.ct=r;loaded.ct=true;if(me)body();})); }
   if(!qSrc){ try{ qSrc=(await be.getApp(QAPP))?.html||null; }catch(x){ if(tab==="qlct"&&$("#qBox"))$("#qBox").innerHTML=`<p class="empty">${esc(viErr(x))}</p>`; return; } }
   if(tab!=="qlct"||!$("#qBox"))return;
@@ -1176,7 +1184,9 @@ async function qPage(m){
 
 /* ----- ĐTCB tuyến, địa bàn: khảo sát, kiến nghị, vị trí; ảnh thực tế lưu nén trên Firestore ----- */
 const DTK={ks:"Khảo sát",kn:"Kiến nghị",vt:"Vị trí"}, DT_TT=["Chưa khắc phục","Đang khắc phục","Đã khắc phục"];
-const DT_LOAI=["Điểm đen","Điểm nguy cơ","Nút giao","Đường ngang","Trường học","Chợ","Khu dân cư","Cầu","Đèo, dốc","Biển báo, đèn tín hiệu","Khác"];
+const DT_LOAI=["Nút giao","Cầu/hầm","Điểm mở quay đầu","Giao cắt với ĐS","Đường nhánh","Bến xe/bãi đỗ","Ùn tắc","Bất cập TCGT","Xung đột","Điểm mù","Điểm TNGT","Ngập lụt"];
+const DT_PL={"Ùn tắc":"utgt","Bất cập TCGT":"tcgt","Xung đột":"xd","Điểm mù":"ck","Điểm TNGT":"tngt","Ngập lụt":"nl"};
+let dtLoai="";
 const DT_F=["kind","ten","tuyen","lyTrinh","ward","lat","lng","ngay","loai","noiDung","deXuat","nguoi","coQuan","tt"];
 let dtTab="map", dtQ="", dtMap=null, dtView=null, anhOn=false, anhFull={}, dtFocus=null;
 const dtColor=x=>x.kind==="ks"?"#2563eb":x.kind==="vt"?"#7c3aed":x.tt==="Đã khắc phục"?"#16a34a":x.tt==="Đang khắc phục"?"#f59e0b":"#dc2626";
@@ -1186,22 +1196,23 @@ const gmap=(y,x)=>`https://www.google.com/maps?q=${y},${x}`;
 function parseLL(t){ const m=String(t||"").replace(/,(?=\d{3,})/g,".").match(/(-?\d{1,3}(?:\.\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:\.\d+)?)/); if(!m)return null; let y=+m[1],x=+m[2]; if(Math.abs(y)>90)[y,x]=[x,y]; return Math.abs(y)<=90&&Math.abs(x)<=180?[+y.toFixed(6),+x.toFixed(6)]:null; }
 function dtKill(){ if(dtMap){dtView=[dtMap.map.getCenter(),dtMap.map.getZoom()];dtMap.map.remove();dtMap=null;} }
 function dtPage(m){
-  if(!anhOn&&can(me,"xem")){ anhOn=true; subs.push(be.watch("anh",r=>{data.anh=r;loaded.anh=true;if(me&&tab==="dtcb")dtBody();})); }
+  if(!anhOn&&canM(me,"dtcb","xem")){ anhOn=true; subs.push(be.watch("anh",r=>{data.anh=r;loaded.anh=true;if(me&&tab==="dtcb")dtBody();})); }
   const T={map:"Bản đồ",ks:"Khảo sát",kn:"Kiến nghị",anh:"Ảnh thực tế",vt:"Vị trí, tọa độ",pl:"Tổng hợp Phụ lục II"};
-  m.innerHTML=`<div class="top"><h2>ĐTCB tuyến, địa bàn</h2><div class="row">${can(me,"xuat")&&can(me,"xem")?'<button id="exp">Xuất file</button>':""}${can(me,"them")?'<button class="pri" id="add">Thêm mới</button>':""}</div></div>
+  m.innerHTML=`<div class="top"><h2>ĐTCB tuyến, địa bàn</h2><div class="row">${canM(me,"dtcb","xuat")&&canM(me,"dtcb","xem")?'<button id="exp">Xuất file</button>':""}${canM(me,"dtcb","them")?'<button class="pri" id="add">Thêm mới</button>':""}</div></div>
   <div class="seg" role="group" aria-label="Phần">${Object.entries(T).map(([k,t])=>`<button data-dt="${k}" aria-pressed="${k===dtTab}">${t}</button>`).join("")}</div>
-  ${["ks","kn","vt"].includes(dtTab)?`<div class="filters" style="grid-template-columns:1fr"><input id="q" type="search" placeholder="Tìm theo tên, tuyến, xã, nội dung" aria-label="Tìm" value="${esc(dtQ)}"></div>`:""}<div id="dtBox"></div>`;
+  ${["ks","kn","vt"].includes(dtTab)?`<div class="filters" style="grid-template-columns:${dtTab==="vt"?"1fr 220px":"1fr"}"><input id="q" type="search" placeholder="Tìm theo tên, tuyến, xã, nội dung" aria-label="Tìm" value="${esc(dtQ)}">${dtTab==="vt"?`<select id="fl" aria-label="Loại thông tin"><option value="">Tất cả loại (${data.dt.filter(x=>x.kind==="vt").length})</option>${DT_LOAI.map(v=>`<option value="${esc(v)}" ${v===dtLoai?"selected":""}>${esc(v)} (${data.dt.filter(x=>x.kind==="vt"&&x.loai===v).length})</option>`).join("")}</select>`:""}</div>`:""}<div id="dtBox"></div>`;
   m.querySelectorAll("[data-dt]").forEach(b=>b.onclick=()=>{dtTab=b.dataset.dt;page();});
   if($("#q"))$("#q").oninput=e=>{dtQ=e.target.value;dtBody();};
+  if($("#fl"))$("#fl").onchange=e=>{dtLoai=e.target.value;dtBody();};
   if($("#add"))$("#add").onclick=()=>dtDialog(null,["ks","kn","vt"].includes(dtTab)?dtTab:null);
   if($("#exp"))$("#exp").onclick=dtCsv;
   dtBody();
 }
-const dtList=k=>{const q=plain(dtQ.trim());return data.dt.filter(x=>x.kind===k&&(!q||plain([x.ten,x.tuyen,x.lyTrinh,wardName(x.ward),x.noiDung,x.deXuat,x.coQuan,x.loai].join(" ")).includes(q))).sort((a,b)=>String(b.ngay||"").localeCompare(String(a.ngay||""))||b.updatedAt-a.updatedAt);};
+const dtList=k=>{const q=plain(dtQ.trim());return data.dt.filter(x=>x.kind===k&&(k!=="vt"||!dtLoai||x.loai===dtLoai)&&(!q||plain([x.ten,x.tuyen,x.lyTrinh,wardName(x.ward),x.noiDung,x.deXuat,x.coQuan,x.loai].join(" ")).includes(q))).sort((a,b)=>String(b.ngay||"").localeCompare(String(a.ngay||""))||b.updatedAt-a.updatedAt);};
 const nAnh=id=>data.anh.filter(a=>a.ref===id).length;
 function dtBody(){
   const box=$("#dtBox"); if(!box)return;
-  if(!can(me,"xem")){box.innerHTML='<p class="empty">Bạn chưa được cấp quyền xem dữ liệu.</p>';return;}
+  if(!canM(me,"dtcb","xem")){box.innerHTML='<p class="empty">Bạn chưa được cấp quyền xem dữ liệu.</p>';return;}
   if(!loaded.dt){box.innerHTML='<p class="empty">Đang tải…</p>';return;}
   if(dtTab==="map")return dtMapDraw(box);
   if(dtTab==="pl")return plDraw(box);
@@ -1210,7 +1221,7 @@ function dtBody(){
   } else { const L2=dtList(dtTab);
     box.innerHTML=L2.map(x=>{const q=x.lat!=null?onQL1(x.lat,x.lng):"";return `<div class="item"><div class="head"><h3>${esc(x.ten)}</h3><span class="tag" style="background:${dtColor(x)}1f;color:${dtColor(x)}">${esc(x.kind==="kn"?x.tt||DT_TT[0]:x.kind==="vt"?x.loai||"Vị trí":x.ngay?x.ngay.split("-").reverse().join("/"):"Khảo sát")}</span></div>
       <p class="mut">${esc([x.tuyen,x.lyTrinh,wardName(x.ward)].filter(Boolean).join(" · "))}${q?"\n"+esc(q):""}${x.lat!=null?`\nTọa độ: ${fmtLL(x.lat,x.lng)}`:""}${PL[x.pl]?"\nPhụ lục II: "+esc(PL[x.pl].n):""}</p>${x.noiDung?`<p style="margin-top:6px">${esc(x.noiDung)}</p>`:""}${x.deXuat?`<p class="mut" style="margin-top:6px"><b>${x.kind==="kn"?"Kết quả":"Đề xuất"}:</b> ${esc(x.deXuat)}</p>`:""}
-      <div class="row"><button data-a="view" data-id="${esc(x.id)}">Ảnh (${nAnh(x.id)})</button>${x.lat!=null?`<button data-a="map" data-id="${esc(x.id)}">Bản đồ</button>`:""}${can(me,"sua")?`<button data-a="edit" data-id="${esc(x.id)}">Sửa</button>`:""}${can(me,"xoa")?`<button class="bad" data-a="del" data-id="${esc(x.id)}">Xóa</button>`:""}</div></div>`;}).join("")||`<p class="empty">${data.dt.some(x=>x.kind===dtTab)?"Không có mục nào khớp.":"Chưa có "+DTK[dtTab].toLowerCase()+" nào."}</p>`; }
+      ${x.kind==="vt"&&(!nAnh(x.id)||x.lat==null)?`<p style="margin-top:6px;color:#b91c1c;font-weight:600">Còn thiếu: ${[!nAnh(x.id)&&"ảnh thực tế",x.lat==null&&"tọa độ"].filter(Boolean).join(", ")}</p>`:""}<div class="row"><button data-a="view" data-id="${esc(x.id)}">Ảnh (${nAnh(x.id)})</button>${x.lat!=null?`<button data-a="map" data-id="${esc(x.id)}">Bản đồ</button>`:""}${canM(me,"dtcb","sua")?`<button data-a="edit" data-id="${esc(x.id)}">Sửa</button>`:""}${canM(me,"dtcb","xoa")?`<button class="bad" data-a="del" data-id="${esc(x.id)}">Xóa</button>`:""}</div></div>`;}).join("")||`<p class="empty">${data.dt.some(x=>x.kind===dtTab)?"Không có mục nào khớp.":"Chưa có "+DTK[dtTab].toLowerCase()+" nào."}</p>`; }
   box.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>dtAct(b.dataset.a,b.dataset.id));
 }
 function dtAct(a,id){
@@ -1224,7 +1235,7 @@ function dtMapDraw(box){
   if(!dtMap){ box.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-bottom:8px"><span><b style="color:#2563eb">■</b> Khảo sát</span><span><b style="color:#dc2626">●</b> Kiến nghị chưa khắc phục</span><span><b style="color:#f59e0b">●</b> Đang khắc phục</span><span><b style="color:#16a34a">●</b> Đã khắc phục</span><span><b style="color:#7c3aed">◆</b> Vị trí</span><span>📷 Ảnh</span></div><div id="dtmap"></div><p class="mut" id="dtHint" style="margin-top:8px"></p>`;
     dtMap=makeMap("dtmap"); dtMap.g=L.layerGroup().addTo(dtMap.map);
     if(dtFocus?.lat!=null){dtMap.map.setView([dtFocus.lat,dtFocus.lng],15);} else if(dtView)dtMap.map.setView(...dtView,{animate:false});
-    if(can(me,"them"))dtMap.map.on("click",e=>{ const p=[+e.latlng.lat.toFixed(6),+e.latlng.lng.toFixed(6)], d=document.createElement("div");
+    if(canM(me,"dtcb","them"))dtMap.map.on("click",e=>{ const p=[+e.latlng.lat.toFixed(6),+e.latlng.lng.toFixed(6)], d=document.createElement("div");
       d.innerHTML=`<b>${fmtLL(...p)}</b><br>${esc(wardName(wardAt(...p))||"Ngoài tỉnh")}<br>Thêm tại đây:<div style="display:flex;gap:4px;margin-top:6px">${Object.entries(DTK).map(([k,t])=>`<button data-k="${k}" style="min-height:32px;padding:2px 8px">${t}</button>`).join("")}</div>`;
       d.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{dtMap.map.closePopup();dtDialog(null,b.dataset.k,p);});
       L.popup().setLatLng(p).setContent(d).openOn(dtMap.map); }); }
@@ -1240,15 +1251,16 @@ function dtMapDraw(box){
   for(const a of data.anh){ if(a.lat==null)continue; const it=data.dt.find(x=>x.id===a.ref); if(it&&it.lat!=null&&Math.abs(it.lat-a.lat)<2e-4&&Math.abs(it.lng-a.lng)<2e-4)continue;
     L.marker([a.lat,a.lng],{icon:L.divIcon({className:"",html:'<div style="font-size:18px;line-height:18px">📷</div>',iconSize:[18,18],iconAnchor:[9,9]})}).on("click",()=>anhView(a)).addTo(g); }
   dtFocus=null;
-  $("#dtHint").textContent=`${n} mục có tọa độ trên bản đồ`+(data.dt.length>n?`, ${data.dt.length-n} mục chưa có tọa độ`:"")+"."+(can(me,"them")?" Chạm vào bản đồ để thêm mục mới tại điểm đó.":"");
+  $("#dtHint").textContent=`${n} mục có tọa độ trên bản đồ`+(data.dt.length>n?`, ${data.dt.length-n} mục chưa có tọa độ`:"")+"."+(canM(me,"dtcb","them")?" Chạm vào bản đồ để thêm mục mới tại điểm đó.":"");
 }
 function dtDialog(x,kind,at){
   if(!x&&!kind) return open("Thêm mới",`<p style="margin-top:8px">Chọn loại cần thêm:</p><div class="row" style="margin-top:10px">${Object.entries(DTK).map(([k,t])=>`<button type="button" data-k="${k}">${t}</button>`).join("")}</div>`,"Đóng",()=>{}), dlg.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>dtDialog(null,b.dataset.k,at));
-  kind=x?.kind||kind; let pos=x?.lat!=null?[x.lat,x.lng]:at||null;
+  kind=x?.kind||kind; let pos=x?.lat!=null?[x.lat,x.lng]:at||null; const vtNew=[];
+  const vtShow=()=>{ const b=$("#vtTh"); if(!b)return; b.querySelectorAll("img").forEach(i=>URL.revokeObjectURL(i.src)); b.innerHTML=vtNew.map((fl,i)=>`<button type="button" data-rm="${i}" aria-label="Bỏ ảnh này"><img src="${URL.createObjectURL(fl)}" alt=""><small>Bỏ</small></button>`).join(""); b.querySelectorAll("[data-rm]").forEach(t=>t.onclick=()=>{vtNew.splice(+t.dataset.rm,1);vtShow();}); $("#vtAdd").textContent=vtNew.length?`Thêm ảnh (đã chọn ${vtNew.length})`:"Chụp hoặc chọn ảnh"; };
   const TEN={ks:"Tên cuộc khảo sát hoặc đoạn tuyến",kn:"Tóm tắt kiến nghị",vt:"Tên vị trí (ví dụ: Ngã ba Chí Thạnh)"}[kind];
   const ND={ks:"Hiện trạng, kết quả khảo sát",kn:"Nội dung kiến nghị chi tiết",vt:"Mô tả"}[kind];
   const f=open((x?"Sửa ":"Thêm ")+DTK[kind].toLowerCase(),`<label>${TEN}<input name="ten" maxlength="200" value="${esc(x?.ten)}"></label>
-  ${kind==="vt"?`<label>Loại vị trí<select name="loai">${opts(Object.fromEntries(DT_LOAI.map(v=>[v,v])),x?.loai||"Điểm nguy cơ")}</select></label>`:""}
+  ${kind==="vt"?`<label>Loại thông tin<select name="loai">${opts2([...DT_LOAI,...(x?.loai&&!DT_LOAI.includes(x.loai)?[x.loai]:[])].map(v=>[v,v]),x?.loai||DT_LOAI[0])}</select></label>`:""}
   <div class="grid" style="column-gap:10px"><label>Tuyến đường<input name="tuyen" maxlength="120" list="dtTu" value="${esc(x?.tuyen??(kind==="vt"?"":"QL1"))}"></label><label>Lý trình, vị trí<input name="lyTrinh" maxlength="200" placeholder="Km1290+500" value="${esc(x?.lyTrinh)}"></label></div>
   <datalist id="dtTu">${["QL1","QL1D","QL25","QL29","Cao tốc Bắc – Nam","ĐT641","ĐT643","ĐT650"].map(v=>`<option value="${v}">`).join("")}</datalist>
   <div class="grid" style="column-gap:10px"><label>Ngày${kind==="ks"?" khảo sát":""}<input name="ngay" type="date" value="${esc(x?.ngay||ymd(new Date()))}"></label>${kind==="kn"?`<label>Tình trạng<select name="tt">${opts(Object.fromEntries(DT_TT.map(v=>[v,v])),x?.tt||DT_TT[0])}</select></label>`:"<span></span>"}</div>
@@ -1258,19 +1270,27 @@ function dtDialog(x,kind,at){
   ${kind==="kn"?`<label>Cơ quan tiếp nhận<input name="coQuan" maxlength="200" value="${esc(x?.coQuan)}"></label><label>Kết quả khắc phục<textarea name="deXuat" maxlength="5000" style="min-height:70px">${esc(x?.deXuat)}</textarea></label>`:""}
   <label>Xã/phường<select name="ward"><option value="">Chưa chọn</option>${opts2(GEO.wards.map(w=>[w.code,w.name+" ("+w.type.toLowerCase()+")"]),x?.ward)}</select></label>
   <label>Tọa độ (vĩ độ, kinh độ)<input name="ll" inputmode="decimal" placeholder="13.123456, 109.123456" value="${pos?fmtLL(...pos):""}"></label>
-  <p class="mut" id="posTxt" style="margin-top:6px"></p><div id="pick"></div><div class="row" style="margin-top:8px"><button type="button" id="gps">Vị trí của tôi</button><button type="button" id="unpin">Bỏ tọa độ</button></div>`,"Lưu",d=>{
+  <p class="mut" id="posTxt" style="margin-top:6px"></p><div id="pick"></div><div class="row" style="margin-top:8px"><button type="button" id="gps">Vị trí của tôi</button><button type="button" id="unpin">Bỏ tọa độ</button></div>
+  ${kind==="vt"?`<h3 style="margin-top:14px">Ảnh thực tế <span style="color:#b91c1c">(bắt buộc)</span></h3><p class="mut">${x?`Đã có ${nAnh(x.id)} ảnh. `:""}Ảnh mới được gắn tọa độ của vị trí này.</p><div class="thumbs" id="vtTh"></div><button type="button" id="vtAdd" style="margin-top:6px;width:100%">Chụp hoặc chọn ảnh</button><input type="file" id="vtFile" accept="image/*" multiple hidden>`:""}`,"Lưu",async d=>{
     const o={kind}; for(const k of DT_F)if(k!=="kind"&&k!=="lat"&&k!=="lng")o[k]=String(d[k]??(x?.[k]??"")).trim();
     if(!o.ten)fail("Hãy nhập tên."); if(d.ll.trim()&&!parseLL(d.ll))fail("Tọa độ chưa đúng. Ví dụ: 13.123456, 109.123456");
     const p=d.ll.trim()?parseLL(d.ll):null; o.lat=p?p[0]:null; o.lng=p?p[1]:null;
+    if(kind==="vt"){ if(!p)fail("Hãy xác định tọa độ: chạm bản đồ, bấm “Vị trí của tôi” hoặc dán tọa độ."); if(!vtNew.length&&!(x&&nAnh(x.id)))fail("Hãy chụp hoặc chọn ít nhất 1 ảnh thực tế."); }
     o.pl=PL[d.pl]?d.pl:""; o.px={}; if(o.pl){ for(const [,k] of PL[o.pl].c)if(/^[a-z]/.test(k))o.px[k]=String(d["px_"+k]??"").trim().slice(0,2000); if(!o.ward)fail("Mục đưa vào Phụ lục II cần chọn xã/phường (hoặc chạm bản đồ để tự điền)."); }
     if(kind!=="kn")o.tt=""; if(kind!=="vt")o.loai=""; if(kind==="vt"){o.nguoi="";o.deXuat="";} if(kind!=="kn")o.coQuan=""; if(kind==="kn")o.nguoi="";
-    return be.dtSave(x,o); });
+    const shots=[]; for(const fl of vtNew)shots.push([await shrink(fl,1600,880000),await shrink(fl,240,40000),fl]);
+    const id=await be.dtSave(x,o); let bad=0;
+    for(const [full,thumb,fl] of shots){ try{ await be.anhAdd({ref:id,thumb,ghiChu:"",ngay:ymd(new Date(fl.lastModified||Date.now())),lat:o.lat,lng:o.lng},full); }catch(e){bad++;} }
+    if(bad)toast(`Đã lưu, nhưng ${bad} ảnh chưa tải lên được. Mở mục và bấm Ảnh để thêm lại.`); });
   const sel=f.elements.ward, ll=f.elements.ll, pm=makeMap("pick"); let pin=null; dlg.addEventListener("close",()=>pm.map.remove(),{once:true});
   const show=()=>{ pin?.remove(); pin=pos?L.circleMarker(pos,PIN).addTo(pm.map):null; $("#posTxt").innerHTML=pos?`${esc(dms(pos[0],"N","S"))} ${esc(dms(pos[1],"E","W"))}${onQL1(...pos)?" · "+esc(onQL1(...pos)):""} · <a href="${gmap(...pos)}" target="_blank" rel="noopener">Google Maps</a>`:"Chạm bản đồ, bấm “Vị trí của tôi” hoặc dán tọa độ."; $("#unpin").hidden=!pos; pm.style(c=>c===sel.value?{fillOpacity:.45}:{}); };
   const set=(y,xx,move)=>{ pos=[+y.toFixed(6),+xx.toFixed(6)]; ll.value=fmtLL(...pos); const w=wardAt(...pos); if(w)sel.value=w; else toast("Điểm này nằm ngoài tỉnh Đắk Lắk.");
     const q=onQL1(...pos), km=q.match(/Km(\d+)/); if(km&&!f.elements.lyTrinh.value)f.elements.lyTrinh.value="Khoảng Km"+km[1]; if(move)pm.map.setView(pos,15); show(); };
   pm.map.on("click",e=>set(e.latlng.lat,e.latlng.lng));
+  if($("#vtAdd")){ $("#vtAdd").onclick=()=>$("#vtFile").click(); $("#vtFile").onchange=e=>{ vtNew.push(...e.target.files); e.target.value=""; vtShow(); }; }
   const plx=()=>{const k=f.elements.pl.value; $("#plx").innerHTML=PL[k]?plFields(PL[k],x?.pl===k?x.px||{}:{}):"";}; f.elements.pl.onchange=plx; plx();
+  if(f.elements.loai)f.elements.loai.onchange=()=>{ const k=DT_PL[f.elements.loai.value]; if(k&&!f.elements.pl.value){f.elements.pl.value=k;plx();} };
+  if(!x&&f.elements.loai&&DT_PL[f.elements.loai.value]&&!f.elements.pl.value){f.elements.pl.value=DT_PL[f.elements.loai.value];plx();}
   ll.onchange=()=>{ const p=parseLL(ll.value); if(p)set(...p,true); else if(!ll.value.trim()){pos=null;show();} else toast("Tọa độ chưa đúng."); };
   sel.onchange=()=>{ if(!pos&&sel.value)pm.map.fitBounds(pm.layers[sel.value].getBounds()); show(); };
   $("#unpin").onclick=()=>{pos=null;ll.value="";show();};
@@ -1287,7 +1307,7 @@ function anhDialog(x){
   open(`${DTK[x.kind]}: ${x.ten}`,`<p class="mut" style="margin-top:6px">${esc([x.tuyen,x.lyTrinh,wardName(x.ward)].filter(Boolean).join(" · "))}${x.lat!=null?`<br>Tọa độ: ${fmtLL(x.lat,x.lng)} · <a href="${gmap(x.lat,x.lng)}" target="_blank" rel="noopener">Google Maps</a>`:""}</p>
   ${x.noiDung?`<p style="margin-top:8px;white-space:pre-wrap">${esc(x.noiDung)}</p>`:""}
   <h3 style="margin-top:14px">Ảnh thực tế (${ph.length})</h3><div class="thumbs">${ph.map(a=>`<button type="button" data-i="${esc(a.id)}" aria-label="Xem ảnh"><img src="${esc(a.thumb)}" alt=""><small>${esc(a.ghiChu||(a.ngay||"").split("-").reverse().join("/"))}</small></button>`).join("")}</div>${ph.length?"":'<p class="mut">Chưa có ảnh.</p>'}
-  ${can(me,"them")?`<label>Ghi chú cho ảnh mới (không bắt buộc)<input id="anhNote" maxlength="200"></label><label class="check" style="margin-top:6px"><input type="checkbox" id="anhGps" ${x.lat==null?"checked":""}>Gắn vị trí hiện tại của tôi cho ảnh</label>
+  ${canM(me,"dtcb","them")?`<label>Ghi chú cho ảnh mới (không bắt buộc)<input id="anhNote" maxlength="200"></label><label class="check" style="margin-top:6px"><input type="checkbox" id="anhGps" ${x.lat==null?"checked":""}>Gắn vị trí hiện tại của tôi cho ảnh</label>
   <button type="button" class="pri" id="anhAdd" style="margin-top:8px;width:100%">Chụp hoặc chọn ảnh</button><input type="file" id="anhFile" accept="image/*" multiple hidden>`:""}`,"Đóng",()=>{});
   dlg.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>anhView(data.anh.find(a=>a.id===b.dataset.i),x));
   if($("#anhAdd")){ $("#anhAdd").onclick=()=>$("#anhFile").click();
@@ -1304,7 +1324,7 @@ async function anhView(a,back){
   if(!a)return; const it=data.dt.find(y=>y.id===a.ref);
   open(a.ghiChu||"Ảnh thực tế",`<p class="mut" style="margin-top:6px">${esc(it?DTK[it.kind]+": "+it.ten:"")}${a.ngay?" · "+a.ngay.split("-").reverse().join("/"):""}${a.lat!=null?`<br>Tọa độ ảnh: ${fmtLL(a.lat,a.lng)} · <a href="${gmap(a.lat,a.lng)}" target="_blank" rel="noopener">Google Maps</a>`:""}</p>
     <div id="anhBig" style="margin-top:10px"><img src="${esc(a.thumb)}" alt="" style="width:100%;border-radius:10px;filter:blur(2px)"></div>
-    <div class="row" style="margin-top:10px"><button type="button" id="anhDl" disabled>Tải ảnh về</button>${it?'<button type="button" id="anhBack">Về mục</button>':""}${can(me,"xoa")?'<button type="button" class="bad" id="anhDel">Xóa ảnh</button>':""}</div>`,"Đóng",()=>{});
+    <div class="row" style="margin-top:10px"><button type="button" id="anhDl" disabled>Tải ảnh về</button>${it?'<button type="button" id="anhBack">Về mục</button>':""}${canM(me,"dtcb","xoa")?'<button type="button" class="bad" id="anhDel">Xóa ảnh</button>':""}</div>`,"Đóng",()=>{});
   if($("#anhBack"))$("#anhBack").onclick=()=>anhDialog(it);
   if($("#anhDel"))$("#anhDel").onclick=()=>ask("Xóa ảnh này?","Ảnh sẽ bị xóa hẳn.","Xóa",()=>be.anhDel(a));
   try{ const u=anhFull[a.id]||(anhFull[a.id]=await be.anhGet(a.id)); const box=$("#anhBig"); if(!box||!u)return;
@@ -1352,7 +1372,7 @@ function plData(){
 function plDraw(box){
   const P=plData(), tot=P.units.reduce((s,u)=>s.map((v,i)=>v+u.c[i]),Array(8).fill(0)), n0=n=>n?n:"00";
   box.innerHTML=`<p class="mut" style="margin-bottom:8px">Bảng tổng hợp theo mẫu Phụ lục II, đếm theo xã/phường của từng mục đã chọn “Phân loại theo Phụ lục II”. ${P.nData}/102 đơn vị có số liệu.${P.noWard?` <b style="color:#b91c1c">${P.noWard} mục chưa có xã/phường nên chưa được đếm.</b>`:""}</p>
-  ${can(me,"xuat")?`<div class="row" style="margin-bottom:10px"><button class="pri" id="plx">Xuất Excel Phụ lục II</button></div>`:""}
+  ${canM(me,"dtcb","xuat")?`<div class="row" style="margin-bottom:10px"><button class="pri" id="plx">Xuất Excel Phụ lục II</button></div>`:""}
   <div style="overflow:auto"><table class="ltab"><thead><tr><th rowspan="2">Stt</th><th rowspan="2" style="text-align:left">Đơn vị</th>${PL_SUM.map(([t])=>`<th rowspan="2">${esc(t)}</th>`).join("")}<th colspan="2">PAKN</th></tr><tr><th>Đã xác minh</th><th>Chưa xác minh</th></tr></thead>
   <tbody>${P.units.slice(0,P.nData).map((u,i)=>`<tr><td>${i+1}</td><td style="text-align:left">${esc(u.name)}</td>${u.c.map(v=>`<td>${n0(v)}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="10">Chưa có mục nào được phân loại theo Phụ lục II. Mở Khảo sát, Kiến nghị hoặc Vị trí, bấm Sửa và chọn “Phân loại theo Phụ lục II”.</td></tr>`}
   <tr style="font-weight:700;background:#fff7d6"><td colspan="2">Tổng cộng (102 đơn vị)</td>${tot.map(v=>`<td>${n0(v)}</td>`).join("")}</tr></tbody></table></div>
@@ -1453,7 +1473,7 @@ function plXlsx(P){
 
 function dtCsv(){
   const c=v=>{v=String(v??"");if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"';};
-  const rows=[["Loại","Tên","Loại vị trí","Tuyến","Lý trình","Xã/phường","Vĩ độ","Kinh độ","Quốc lộ 1 (ước tính)","Ngày","Nội dung","Đề xuất / kết quả","Thành phần","Cơ quan","Tình trạng","Số ảnh"],
+  const rows=[["Loại","Tên","Loại thông tin","Tuyến","Lý trình","Xã/phường","Vĩ độ","Kinh độ","Quốc lộ 1 (ước tính)","Ngày","Nội dung","Đề xuất / kết quả","Thành phần","Cơ quan","Tình trạng","Số ảnh"],
     ...data.dt.slice().sort((a,b)=>a.kind.localeCompare(b.kind)||String(a.ngay).localeCompare(String(b.ngay))).map(x=>[DTK[x.kind],x.ten,x.loai,x.tuyen,x.lyTrinh,wardName(x.ward),x.lat??"",x.lng??"",x.lat!=null?onQL1(x.lat,x.lng):"",x.ngay,x.noiDung,x.deXuat,x.nguoi,x.coQuan,x.tt,nAnh(x.id)])];
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(c).join(",")).join("\r\n")],{type:"text/csv"}));a.download="dtcb-tuyen-dia-ban.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
@@ -1467,7 +1487,7 @@ const lichGet=d=>data.lich.find(x=>x.id===d)||{};
 const cbName=id=>data.cbcs.find(x=>x.id===id)?.ten||"(đã xóa)";
 const dmy=d=>d.split("-").reverse().join("/");
 function lichDialog(d){
-  if(!(can(me,"them")||can(me,"sua")))return; const x=lichGet(d), cur={}; for(const[k]of LROLE)for(const id of x[k]||[])cur[id]=k;
+  if(!(canM(me,"lich","them")||canM(me,"lich","sua")))return; const x=lichGet(d), cur={}; for(const[k]of LROLE)for(const id of x[k]||[])cur[id]=k;
   const people=data.cbcs.filter(p=>(p.tt||"Đang công tác")==="Đang công tác"||cur[p.id]).sort(cbSort), groups={};
   for(const p of people)(groups[p.to||"Khác"]??=[]).push(p);
   const sel=id=>`<select name="p_${esc(id)}" aria-label="Nhiệm vụ"><option value="">—</option>${LROLE.map(([k,t])=>`<option value="${k}" ${cur[id]===k?"selected":""}>${t}</option>`).join("")}</select>`;
@@ -1476,11 +1496,11 @@ function lichDialog(d){
     ${data.lich.some(y=>y.id===prev)?'<button type="button" id="lCopy" style="margin-top:8px">Chép phân công ngày trước</button>':""}
     <div class="lsel">${Object.keys(groups).sort((a,b)=>cbTo(a)-cbTo(b)||a.localeCompare(b,"vi")).map(g=>`<div class="lgh">${esc(g)}</div>`+groups[g].map(p=>`<span>${esc(p.ten)}<br><small class="mut">${esc([p.capBac,p.chucVu].filter(Boolean).join(" · "))}</small></span>${sel(p.id)}`).join("")).join("")||'<p class="mut">Chưa có danh sách CBCS.</p>'}</div>
     <label>Nội dung công tác, ghi chú<textarea name="nd" maxlength="2000">${esc(x.nd||"")}</textarea></label>
-    ${data.lich.some(y=>y.id===d)&&can(me,"xoa")?'<button type="button" class="bad" id="lDel" style="margin-top:10px">Xóa lịch ngày này</button>':""}`,"Lưu",v=>{
+    ${data.lich.some(y=>y.id===d)&&canM(me,"lich","xoa")?'<button type="button" class="bad" id="lDel" style="margin-top:10px">Xóa lịch ngày này</button>':""}`,"Lưu",v=>{
       const doc={nd:String(v.nd||"").trim()}; for(const[k]of LROLE)doc[k]=[]; for(const k in v)if(k.startsWith("p_")&&v[k])doc[v[k]].push(k.slice(2));
       for(const[k]of LROLE)if(doc[k].length>60)fail("Quá nhiều người cho một nhiệm vụ.");
-      if(!doc.nd&&LROLE.every(([k])=>!doc[k].length)){ if(!data.lich.some(y=>y.id===d))return; if(!can(me,"xoa"))fail("Bạn không có quyền xóa lịch."); return be.lichWrite(d,null,dmy(d)); }
-      if(!can(me,data.lich.some(y=>y.id===d)?"sua":"them"))fail("Bạn không có quyền "+(data.lich.some(y=>y.id===d)?"sửa":"thêm")+" lịch.");
+      if(!doc.nd&&LROLE.every(([k])=>!doc[k].length)){ if(!data.lich.some(y=>y.id===d))return; if(!canM(me,"lich","xoa"))fail("Bạn không có quyền xóa lịch."); return be.lichWrite(d,null,dmy(d)); }
+      if(!canM(me,"lich",data.lich.some(y=>y.id===d)?"sua":"them"))fail("Bạn không có quyền "+(data.lich.some(y=>y.id===d)?"sửa":"thêm")+" lịch.");
       return be.lichWrite(d,doc,dmy(d)); });
   if($("#lCopy"))$("#lCopy").onclick=()=>{const p=lichGet(prev),m={};for(const[k]of LROLE)for(const id of p[k]||[])m[id]=k;
     f.querySelectorAll("select[name^=p_]").forEach(s=>s.value=m[s.name.slice(2)]||""); if(!f.elements.nd.value&&p.nd)f.elements.nd.value=p.nd; toast("Đã chép, bấm Lưu để ghi lại");};
@@ -1506,6 +1526,82 @@ function lichCsv(){
 }
 
 /* ----- Danh sách CBCS Trạm CSGT Tuy An (lưu trên Firebase, không nằm trong file công khai) ----- */
+/* ----- Sơ đồ bộ máy Trạm: Trưởng Trạm → các tổ (có thể có tổ con) → tổ trưởng, cán bộ. Lưu ở bomay/tram ----- */
+let cbView="ds";
+const bmNew=(ten,con)=>({id:"t"+rid(),ten,tt:"",cb:[],con:con||[]});
+const bmP=()=>data.cbcs.filter(x=>x.ten&&x.tt!=="Chuyển công tác").sort(cbSort);
+function bmData(){
+  const s=data.bomay.find(x=>x.id==="tram");
+  if(s&&Array.isArray(s.to))return JSON.parse(JSON.stringify({truong:s.truong||"",to:s.to}));
+  const lead=bmP().find(x=>/^trưởng\s*tr[ạa]m/i.test(String(x.chucVu||"").trim()));
+  const T=(id,ten,con)=>({id,ten,tt:"",cb:[],con:con||[]}); /* mã cố định để sửa được sơ đồ mẫu trước khi lưu */
+  return {truong:lead?lead.id:"",to:[T("t1","Tổ 1"),T("t2","Tổ 2"),T("t3","Tổ 3"),T("t4","Tổ 4",[T("t41","Tổ 4.1"),T("t42","Tổ 4.2"),T("t43","Tổ 4.3")])]};
+}
+const bmAll=d=>d.to.flatMap(t=>[t,...(t.con||[])]);
+const bmFind=(d,id)=>bmAll(d).find(t=>t.id===id);
+const bmUsed=d=>{const s=new Set([d.truong]);bmAll(d).forEach(t=>{if(t.tt)s.add(t.tt);t.cb.forEach(i=>s.add(i));});return s;};
+const bmName=id=>{const p=id&&data.cbcs.find(x=>x.id===id);return p?[p.capBac,p.ten].filter(Boolean).join(" "):"";};
+const bmCnt=t=>(bmName(t.tt)?1:0)+t.cb.filter(bmName).length+(t.con||[]).reduce((a,c)=>a+bmCnt(c),0);
+/* Cán bộ thuộc tổ nào theo sơ đồ (để hiện ở danh sách) */
+function bmOf(id){ const d=bmData(); if(d.truong===id)return "Trưởng Trạm";
+  for(const t of d.to){ if(t.tt===id)return "Tổ trưởng "+t.ten; if(t.cb.includes(id))return t.ten;
+    for(const c of t.con||[]){ if(c.tt===id)return "Tổ trưởng "+c.ten; if(c.cb.includes(id))return c.ten; } } return ""; }
+function bmBox(t){const cb=t.cb.filter(bmName),con=(t.con||[]).length;return `<div class="bm-box"><div class="bm-h">${esc(t.ten||"Tổ")}</div><div class="bm-tt"><span>Tổ trưởng</span>${bmName(t.tt)?esc(bmName(t.tt)):"<i>Chưa chọn</i>"}</div>${cb.length?`<div class="bm-sub">Cán bộ</div><ol class="bm-cb">${cb.map(i=>`<li>${esc(bmName(i))}</li>`).join("")}</ol>`:""}<div class="bm-n">${con?`Tổng ${bmCnt(t)} người, gồm ${con} tổ`:bmCnt(t)+" người"}</div></div>`;}
+const bmNode=t=>`<li class="bn">${bmBox(t)}${(t.con||[]).length?`<ul class="bu">${t.con.map(bmNode).join("")}</ul>`:""}</li>`;
+const bmChart=d=>`<div class="bm-org"><ul class="bu"><li class="bn"><div class="bm-box bm-lead"><div class="bm-h">TRƯỞNG TRẠM</div><div class="bm-lt">${bmName(d.truong)?esc(bmName(d.truong)):"<i>Chưa chọn</i>"}</div></div>${d.to.length?`<ul class="bu">${d.to.map(bmNode).join("")}</ul>`:""}</li></ul></div>`;
+const BM_CSS=`.bm-wrap{overflow:auto;padding:12px 0 4px}.bm-org{display:inline-block;min-width:100%}.bm-org .bu{display:flex;justify-content:center;align-items:flex-start;position:relative;margin:0;padding:22px 0 0}.bm-org>.bu{padding-top:0}.bm-org .bn{list-style:none;position:relative;padding:22px 8px 0;display:flex;flex-direction:column;align-items:center;flex:0 0 auto}.bm-org>.bu>.bn{padding-top:0}.bm-org .bn::before,.bm-org .bn::after{content:'';position:absolute;top:0;right:50%;width:50%;height:22px;border-top:2px solid #1f6f4a}.bm-org .bn::after{right:auto;left:50%;border-left:2px solid #1f6f4a}.bm-org>.bu>.bn::before,.bm-org>.bu>.bn::after{display:none}.bm-org .bn:only-child::before{display:none}.bm-org .bn:only-child::after{border-top:0}.bm-org .bn:first-child::before,.bm-org .bn:last-child::after{border:0 none}.bm-org .bn:last-child::before{border-right:2px solid #1f6f4a;border-radius:0 6px 0 0}.bm-org .bn:first-child::after{border-radius:6px 0 0 0}.bm-org .bu .bu::before{content:'';position:absolute;top:0;left:50%;border-left:2px solid #1f6f4a;height:22px}.bm-box{border:2px solid #1f6f4a;border-radius:10px;background:#fff;color:#14231c;min-width:190px;font-size:13px;text-align:left;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.08);white-space:nowrap;display:flex;flex-direction:column;box-sizing:border-box}.bm-n{margin-top:auto;background:#eef5f1;color:#1f6f4a;font-size:11.5px;text-align:center;padding:3px 6px}.bm-h{background:#1f6f4a;color:#fff;font-weight:700;text-align:center;padding:6px 12px;text-transform:uppercase}.bm-lead{border-color:#b3261e;min-width:260px;text-align:center}.bm-lead .bm-h{background:#b3261e}.bm-lt{padding:9px 8px;font-weight:700;font-size:14px}.bm-tt{padding:6px 12px;font-weight:700;border-bottom:1px dashed #cfd8d3}.bm-tt span,.bm-sub{display:block;font-size:11px;font-weight:400;color:#5b6b63}.bm-sub{padding:4px 12px 0}.bm-cb{margin:2px 0 6px;padding:0 12px 0 28px}.bm-cb li{padding:1px 0}.bm-box i{font-weight:400;color:#9a6a00}`;
+const BM_ED=`.bm-ed{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:var(--card,#fff)}.bm-ed .bm-ed{margin:10px 0 0 22px;background:rgba(31,111,74,.05)}.bm-ed .grid{column-gap:10px}.bm-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.bm-chip{display:inline-flex;align-items:center;gap:2px;background:#e8f2ec;color:#14231c;border-radius:14px;padding:3px 4px 3px 10px;font-size:13px}.bm-chip button{border:0;background:transparent;min-height:0;cursor:pointer;color:#b3261e;font-size:18px;line-height:1;padding:0 6px}.bm-warn{border-radius:10px;padding:10px 12px;background:#fff7d6;color:#713f12;margin-top:8px}.bm-warn.ok{background:#e8f2ec;color:#14532d}`;
+function bmFit(root){ if(!root)return; const lv={}; root.querySelectorAll(".bm-box:not(.bm-lead)").forEach(b=>{b.style.width="";b.style.height="";let d=0,e=b;while((e=e.parentElement)&&e!==root)if(e.classList.contains("bu"))d++;(lv[d]=lv[d]||[]).push(b);});
+  Object.values(lv).forEach(g=>{const w=Math.max(...g.map(b=>b.getBoundingClientRect().width)),h=Math.max(...g.map(b=>b.getBoundingClientRect().height));g.forEach(b=>{b.style.width=Math.ceil(w)+"px";b.style.height=Math.ceil(h)+"px";});}); }
+function bmEd(t,d,P,used,sub){
+  const opt=(sel,extra)=>P.filter(p=>p.id===sel||(extra&&p.id===extra)||!used.has(p.id)).map(p=>`<option value="${esc(p.id)}" ${p.id===sel?"selected":""}>${esc(bmName(p.id))}</option>`).join("");
+  return `<div class="bm-ed"><div class="grid"><label>Tên tổ<input data-bmn="${t.id}" maxlength="60" value="${esc(t.ten)}"></label><label>Tổ trưởng<select data-bmt="${t.id}"><option value="">Chọn tổ trưởng</option>${opt(t.tt)}</select></label></div>
+  <label>Thêm cán bộ vào tổ<select data-bma="${t.id}"><option value="">Chọn cán bộ</option>${opt("")}</select></label>
+  <div class="bm-chips">${t.cb.filter(bmName).map(i=>`<span class="bm-chip">${esc(bmName(i))}<button type="button" aria-label="Bỏ ${esc(bmName(i))} khỏi tổ" data-bmr="${t.id}" data-p="${esc(i)}">×</button></span>`).join("")||'<span class="mut">Chưa có cán bộ</span>'}</div>
+  <div class="row" style="margin-top:8px">${sub?"":`<button type="button" data-bms="${t.id}">Thêm tổ con</button>`}<button type="button" class="bad" data-bmd="${t.id}">Xóa tổ</button></div>
+  ${sub?"":(t.con||[]).map(c=>bmEd(c,d,P,used,1)).join("")}</div>`;
+}
+let bmBusy=false;
+async function bmSave(d,note){ if(bmBusy)return; bmBusy=true; try{ await be.bmSave({truong:d.truong||"",to:d.to},note); }catch(e){ toast(viErr(e)); bmRender(); } finally{ bmBusy=false; } }
+function bmRender(){
+  const box=$("#list"); if(!box)return;
+  if(!canM(me,"cbcs","xem")){box.innerHTML='<p class="empty">Bạn chưa được cấp quyền xem dữ liệu.</p>';return;}
+  if(!data.cbcs.length){box.innerHTML='<p class="empty">Chưa có danh sách cán bộ. Hãy nhập danh sách CBCS trước.</p>';return;}
+  const d=bmData(), P=bmP(), used=bmUsed(d), free=P.filter(p=>!used.has(p.id)), ed=canM(me,"cbcs","sua"), saved=data.bomay.some(x=>x.id==="tram");
+  box.innerHTML=`<style>${BM_CSS}${BM_ED}</style><div class="item">
+    <div class="row" style="align-items:flex-end">${ed?`<label style="flex:1;min-width:220px;margin:0">Trưởng Trạm<select id="bmLead"><option value="">Chọn Trưởng Trạm</option>${P.map(p=>`<option value="${esc(p.id)}" ${p.id===d.truong?"selected":""}>${esc(bmName(p.id))}</option>`).join("")}</select></label><button class="pri" id="bmAdd">Thêm tổ</button>`:""}<button id="bmPrint">In sơ đồ</button>${isAdmin(me)?'<button id="bmUnits">Tạo tổ cho tài khoản</button>':""}</div>
+    ${saved?"":'<p class="mut" style="margin-top:8px">Sơ đồ mẫu: Trưởng Trạm, Tổ 1–4 (Tổ 4 gồm 3 tổ con). Đổi tên tổ, chọn tổ trưởng và cán bộ thì sơ đồ được lưu.</p>'}
+    <div class="bm-wrap">${bmChart(d)}</div></div>
+    ${ed?`<h3 style="margin:16px 0 8px">Phân công cán bộ vào tổ</h3><p class="mut" style="margin-bottom:10px">Mỗi cán bộ chỉ thuộc một tổ. Tổ nào gồm nhiều tổ thì bấm “Thêm tổ con”.</p>${d.to.map(t=>bmEd(t,d,P,used)).join("")}`:""}
+    <div class="bm-warn ${free.length?"":"ok"}">${free.length?`<b>Chưa phân công (${free.length} người):</b> ${free.map(p=>esc(p.ten)).join(", ")}`:"Đã phân công hết cán bộ của Trạm."}</div>`;
+  const fit=()=>{ const o=box.querySelector(".bm-org"); if(!o)return; o.style.zoom=""; bmFit(o); const W=o.parentElement.clientWidth; if(o.scrollWidth>W)o.style.zoom=Math.max(.55,W/o.scrollWidth); }; fit(); document.fonts?.ready.then(fit);
+  $("#bmPrint").onclick=bmPrint;
+  if($("#bmUnits"))$("#bmUnits").onclick=bmUnits;
+  if(!ed)return;
+  const go=(fn,note)=>{ const x=bmData(); if(fn(x)===false)return; bmSave(x,note); };
+  $("#bmLead").onchange=e=>go(x=>{x.truong=e.target.value; bmAll(x).forEach(t=>{t.cb=t.cb.filter(i=>i!==x.truong); if(t.tt===x.truong)t.tt="";});},"Đổi Trưởng Trạm");
+  $("#bmAdd").onclick=()=>go(x=>{x.to.push(bmNew("Tổ "+(x.to.length+1)));},"Thêm tổ");
+  box.querySelectorAll("[data-bmn]").forEach(i=>i.onchange=()=>go(x=>{const t=bmFind(x,i.dataset.bmn),v=i.value.trim(); if(!t||!v){toast("Tên tổ không được để trống.");bmRender();return false;} t.ten=v;},"Đổi tên tổ"));
+  box.querySelectorAll("[data-bmt]").forEach(s=>s.onchange=()=>go(x=>{const t=bmFind(x,s.dataset.bmt); if(!t)return false; t.tt=s.value; bmAll(x).forEach(g=>{g.cb=g.cb.filter(i=>i!==s.value); if(g!==t&&g.tt===s.value)g.tt="";});},"Chọn tổ trưởng"));
+  box.querySelectorAll("[data-bma]").forEach(s=>s.onchange=()=>{ if(!s.value)return; go(x=>{const t=bmFind(x,s.dataset.bma); if(!t)return false; t.cb.push(s.value);},"Phân công cán bộ"); });
+  box.querySelectorAll("[data-bmr]").forEach(b=>b.onclick=()=>go(x=>{const t=bmFind(x,b.dataset.bmr); if(!t)return false; t.cb=t.cb.filter(i=>i!==b.dataset.p);},"Bỏ cán bộ khỏi tổ"));
+  box.querySelectorAll("[data-bms]").forEach(b=>b.onclick=()=>go(x=>{const t=bmFind(x,b.dataset.bms); if(!t)return false; t.con=t.con||[]; t.con.push(bmNew(`${t.ten}.${t.con.length+1}`));},"Thêm tổ con"));
+  box.querySelectorAll("[data-bmd]").forEach(b=>b.onclick=()=>{ const x0=bmData(), t0=bmFind(x0,b.dataset.bmd); if(!t0)return;
+    const del=()=>{ const x=bmData(), t=bmFind(x,t0.id); if(!t)return; const i=x.to.indexOf(t); if(i>=0)x.to.splice(i,1); else x.to.forEach(p=>{p.con=(p.con||[]).filter(c=>c!==t);}); return bmSave(x,"Xóa tổ"); };
+    bmCnt(t0)?ask(`Xóa “${t0.ten}”?`,`${bmCnt(t0)} cán bộ trong tổ sẽ trở về danh sách chưa phân công.`,"Xóa",del):del(); });
+}
+function bmPrint(){
+  const w=window.open("","_blank"); if(!w)return toast("Trình duyệt đang chặn cửa sổ in.");
+  w.document.write(`<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Sơ đồ bộ máy Trạm CSGT Tuy An</title><style>body{font-family:"Times New Roman",serif;margin:16px}h2{text-align:center;margin:0 0 16px}${BM_CSS}.bm-wrap{overflow:visible}.bm-box{box-shadow:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4 landscape;margin:10mm}</style></head><body><h2>SƠ ĐỒ BỘ MÁY TRẠM CẢNH SÁT GIAO THÔNG TUY AN</h2><div class="bm-wrap">${bmChart(bmData())}</div><script>${bmFit.toString()};setTimeout(()=>{const o=document.querySelector('.bm-org');bmFit(o);const W=1040;if(o.scrollWidth>W)o.style.zoom=W/o.scrollWidth;setTimeout(()=>print(),200);},300)<\/script></body></html>`);
+  w.document.close();
+}
+/* Tạo các tổ trong mục "Tổ, đơn vị" theo sơ đồ để gán tài khoản và phạm vi dữ liệu */
+function bmUnits(){
+  const have=new Set(data.units.map(u=>u.name.trim().toLowerCase())), need=bmData().to.map(t=>t.ten.trim()).filter(n=>n&&!have.has(n.toLowerCase()));
+  if(!need.length)return toast("Mục Tổ, đơn vị đã có đủ các tổ trong sơ đồ.");
+  ask("Tạo tổ cho tài khoản?",`Sẽ thêm ${need.length} tổ vào mục Tổ, đơn vị: ${need.join(", ")}. Sau đó vào Tài khoản → Phân quyền để gán từng người vào tổ.`,"Tạo",async()=>{ for(const n of need)await be.saveUnit(null,n); });
+}
+
 const CB_F=["ten","capBac","soHieu","chucVu","to","sdt","tt","ghiChu","stt"], CB_TT=["Đang công tác","Nghỉ phép","Đi học","Biệt phái","Chuyển công tác"];
 const CB_CB=["Đại tá","Thượng tá","Trung tá","Thiếu tá","Đại úy","Thượng úy","Trung úy","Thiếu úy","Thượng sĩ","Trung sĩ","Hạ sĩ"];
 let cbF={q:"",to:""};
@@ -1575,11 +1671,12 @@ function setupView(){
   wire(app.querySelector("form"),async d=>{const u=d.u.trim().toLowerCase();checkUser(u);checkPass(d.p);if(d.p!==d.p2)fail("Hai mật khẩu chưa khớp.");await be.setup(u,d.n.trim(),d.p);});
 }
 function shell(){
-  const tabs={data:"Dữ liệu",bcn:"Báo cáo ngày",lich:"Lịch trực, làm việc",cbcs:"Danh sách CBCS",dtcb:"ĐTCB tuyến, địa bàn",map:"Bản đồ",...(isAdmin(me)?{users:"Tài khoản",units:"Tổ, đơn vị",logs:"Nhật ký"}:{}),me:"Của tôi"};
+  const tabs={...Object.fromEntries(Object.entries(MODS).filter(([k])=>canM(me,k,"xem"))),...(isAdmin(me)?{users:"Tài khoản",units:"Tổ, đơn vị",logs:"Nhật ký"}:{}),me:"Của tôi"};
   const PAL=[["#16a34a","#065f46"],["#2563eb","#1e3a8a"],["#9333ea","#581c87"],["#ea580c","#9a3412"],["#e11d48","#881337"],["#0d9488","#134e4a"],["#ca8a04","#713f12"],["#0891b2","#164e63"],["#4f46e5","#312e81"],["#be123c","#881337"],["#0f766e","#134e4a"]], keys=["data","map","users","units","logs","me","bcn","qlct","cbcs","lich","dtcb"];
+  if(!tabs[tab])tab=Object.keys(tabs)[0];
   const col=k=>PAL[keys.indexOf(k)], btn=k=>tabs[k]?`<button data-tab="${k}" style="--c:${col(k)[0]};--c2:${col(k)[1]}" ${k===tab?'aria-current="page"':""}>${tabs[k]}</button>`:"";
   document.documentElement.style.setProperty("--ac",col(tab)[0]); document.documentElement.style.setProperty("--ac2",col(tab)[1]);
-  app.innerHTML=`<aside class="side" id="side"><div class="brand"><b>${esc(APP_NAME)}</b></div><div class="ubox"><b>${esc(me.name)}</b><span>${ROLES[me.role]}</span><button id="out">Đăng xuất</button></div>
+  app.innerHTML=`<aside class="side" id="side"><div class="brand"><i class="csgtImg" role="img" aria-label="Logo CSGT"></i><b>${esc(APP_NAME)}</b></div><div class="ubox"><b>${esc(me.name)}</b><span>${ROLES[me.role]}</span><button id="out">Đăng xuất</button></div>
   <nav aria-label="Menu chính"><div class="navg">NGHIỆP VỤ</div>${btn("data")}${btn("bcn")}${btn("lich")}${btn("cbcs")}${btn("dtcb")}${btn("map")}${isAdmin(me)?`<div class="navg">QUẢN TRỊ</div>${btn("users")}${btn("units")}${btn("logs")}`:""}<div class="navg">CÁ NHÂN</div>${btn("me")}</nav><div class="csgt"><i class="csgtImg" role="img" aria-label="Logo CSGT"></i></div></aside>
   <button id="shade" aria-label="Đóng menu" hidden></button>${demoBar}<div class="lay"><main></main></div>`;
   const menu=o=>{$("#side").classList.toggle("open",o);$("#shade").hidden=!o;$("#menu")?.setAttribute("aria-expanded",o);};
@@ -1598,30 +1695,32 @@ function page(){
   if(tab==="qlct")return qPage(m);
   if(tab==="map")return mapPage(m);
   if(tab==="lich"){
-    m.innerHTML=`<div class="top"><h2>Lịch trực, làm việc</h2><div class="row"><button id="lSum">Tổng hợp</button><button id="lPrint">In lịch</button>${can(me,"xuat")?'<button id="exp">Xuất file</button>':""}</div></div>
+    m.innerHTML=`<div class="top"><h2>Lịch trực, làm việc</h2><div class="row"><button id="lSum">Tổng hợp</button><button id="lPrint">In lịch</button>${canM(me,"lich","xuat")?'<button id="exp">Xuất file</button>':""}</div></div>
     <div class="row" style="justify-content:space-between;margin-bottom:12px"><div class="row"><button id="lPrev" aria-label="Tháng trước">‹</button><b id="lMon" style="min-width:120px;text-align:center"></b><button id="lNext" aria-label="Tháng sau">›</button><button id="lNow">Tháng này</button></div>
-    <span class="mut">${can(me,"them")||can(me,"sua")?"Chạm vào một ngày để phân công.":""}</span></div><div id="list"></div>`;
+    <span class="mut">${canM(me,"lich","them")||canM(me,"lich","sua")?"Chạm vào một ngày để phân công.":""}</span></div><div id="list"></div>`;
     const mv=d=>{const [y,mo]=lichM.split("-").map(Number),t=new Date(y,mo-1+d,1);lichM=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0");body();};
     $("#lPrev").onclick=()=>mv(-1); $("#lNext").onclick=()=>mv(1); $("#lNow").onclick=()=>{lichM=ymd(new Date()).slice(0,7);body();};
     $("#lSum").onclick=lichSum; $("#lPrint").onclick=lichPrint; if($("#exp"))$("#exp").onclick=lichCsv;
     return body();
   }
   if(tab==="cbcs"){
-    m.innerHTML=`<div class="top"><h2>Danh sách CBCS</h2><div class="row">${isAdmin(me)?'<button id="cbImp">Nhập từ file</button><input type="file" id="cbFile" accept=".html,.htm,text/html" hidden>':""}${can(me,"xuat")&&can(me,"xem")?'<button id="exp">Xuất file</button>':""}${can(me,"them")?'<button class="pri" id="add">Thêm cán bộ</button>':""}</div></div>
+    m.innerHTML=`<div class="top"><h2>Danh sách CBCS</h2><div class="row">${isAdmin(me)?'<button id="cbImp">Nhập từ file</button><input type="file" id="cbFile" accept=".html,.htm,text/html" hidden>':""}${canM(me,"cbcs","xuat")&&canM(me,"cbcs","xem")?'<button id="exp">Xuất file</button>':""}${canM(me,"cbcs","them")?'<button class="pri" id="add">Thêm cán bộ</button>':""}</div></div>
     <p class="mut" style="margin:-6px 0 12px">Trạm Cảnh sát giao thông Tuy An</p>
-    <div class="filters"><input id="q" type="search" placeholder="Tìm theo tên, cấp bậc, chức vụ, số hiệu" aria-label="Tìm cán bộ" value="${esc(cbF.q)}"><select id="st" aria-label="Lọc theo tổ"><option value="">Mọi tổ</option></select></div><div id="cbSum" class="mut" style="margin-bottom:10px"></div><div id="list"></div>`;
-    $("#q").oninput=e=>{cbF.q=e.target.value;body();}; $("#st").onchange=e=>{cbF.to=e.target.value;body();};
+    <div class="seg" role="group" aria-label="Chế độ xem"><button data-cv="ds" aria-pressed="${cbView==="ds"}">Danh sách</button><button data-cv="bm" aria-pressed="${cbView==="bm"}">Sơ đồ bộ máy, phân công tổ</button></div>
+    ${cbView==="bm"?'<div id="list"></div>':`<div class="filters"><input id="q" type="search" placeholder="Tìm theo tên, cấp bậc, chức vụ, số hiệu" aria-label="Tìm cán bộ" value="${esc(cbF.q)}"><select id="st" aria-label="Lọc theo tổ"><option value="">Mọi tổ</option></select></div><div id="cbSum" class="mut" style="margin-bottom:10px"></div><div id="list"></div>`}`;
+    m.querySelectorAll("[data-cv]").forEach(b=>b.onclick=()=>{cbView=b.dataset.cv;page();});
+    if($("#q")){ $("#q").oninput=e=>{cbF.q=e.target.value;body();}; $("#st").onchange=e=>{cbF.to=e.target.value;body();}; }
     if($("#add"))$("#add").onclick=()=>cbDialog(); if($("#exp"))$("#exp").onclick=cbCsv;
     if($("#cbImp")){ $("#cbImp").onclick=()=>$("#cbFile").click(); $("#cbFile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)cbImport(f).catch(x=>toast(viErr(x)));}; }
     return body();
   }
   if(tab==="data"){
-    m.innerHTML=`<div class="top"><h2>Dữ liệu</h2><div class="row">${can(me,"xuat")&&can(me,"xem")?'<button id="exp">Xuất file</button>':""}${can(me,"them")?'<button class="pri" id="add">Thêm mới</button>':""}</div></div>
+    m.innerHTML=`<div class="top"><h2>Dữ liệu</h2><div class="row">${canM(me,"data","xuat")&&canM(me,"data","xem")?'<button id="exp">Xuất file</button>':""}${canM(me,"data","them")?'<button class="pri" id="add">Thêm mới</button>':""}</div></div>
     <div class="filters"><input id="q" type="search" placeholder="Tìm theo tên, ghi chú, người tạo" aria-label="Tìm kiếm" value="${esc(flt.q)}"><select id="st" aria-label="Lọc trạng thái"><option value="">Mọi trạng thái</option>${opts(Object.fromEntries(STATUS.map(s=>[s,s])),flt.st)}</select></div><div id="list"></div>`;
     $("#q").oninput=e=>{flt.q=e.target.value;body();}; $("#st").onchange=e=>{flt.st=e.target.value;body();};
     if($("#add"))$("#add").onclick=()=>recDialog(); if($("#exp"))$("#exp").onclick=exportCsv;
   } else if(tab==="me"){
-    const p=Object.keys(FUNCS).filter(f=>can(me,f)).map(f=>FUNCS[f]).join(", ")||"Chưa có quyền nào";
+    const p=isAdmin(me)?"Toàn quyền":"\n"+permText(me);
     m.innerHTML=`<div class="top"><h2>Của tôi</h2></div><div class="item"><h3>${esc(me.name)}</h3><p class="mut">Tên đăng nhập: ${esc(me.username)}
 Vai trò: ${ROLES[me.role]}
 Tổ/đơn vị: <span id="myunit"></span>
@@ -1641,27 +1740,28 @@ function body(){
   if(tab==="bcn")return bcnBody();
   if(tab==="qlct")return qBody();
   if(tab==="map")return drawMap();
+  if(tab==="cbcs"&&cbView==="bm")return bmRender();
   if($("#myunit"))$("#myunit").textContent=unitName(me.unitId);
   const l=$("#list"); if(!l)return; const key=tab==="data"?"records":tab;
   if(!loaded[key]){l.innerHTML='<p class="empty">Đang tải…</p>';return;}
   let h="";
-  if(tab==="data"){ if(!can(me,"xem"))h='<p class="empty">Bạn chưa được cấp quyền xem dữ liệu.</p>';
-    else h=filtered().map(r=>`<div class="item"><div class="head"><h3>${esc(r.title)}</h3><span class="tag ${r.status==="Hoàn thành"?"":"w"}">${esc(r.status)}</span></div>${r.note?`<p>${esc(r.note)}</p>`:""}<p class="mut">${r.ward?esc(wardName(r.ward))+"\n":""}${onQL1(r.lat,r.lng)?esc(onQL1(r.lat,r.lng))+"\n":""}${esc(unitName(r.unitId))} · ${esc(r.ownerName)} · ${day(r.updatedAt)}</p>${can(me,"sua")||can(me,"xoa")||r.ward||r.lat!=null?`<div class="row">${r.ward||r.lat!=null?`<button data-a="map" data-id="${esc(r.id)}">Bản đồ</button>`:""}${can(me,"sua")?`<button data-a="edit" data-id="${esc(r.id)}">Sửa</button>`:""}${can(me,"xoa")?`<button class="bad" data-a="del" data-id="${esc(r.id)}">Xóa</button>`:""}</div>`:""}</div>`).join("")||`<p class="empty">${data.records.length?"Không có mục nào khớp.":"Chưa có dữ liệu."}</p>`; }
+  if(tab==="data"){ if(!canM(me,"data","xem"))h='<p class="empty">Bạn chưa được cấp quyền xem dữ liệu.</p>';
+    else h=filtered().map(r=>`<div class="item"><div class="head"><h3>${esc(r.title)}</h3><span class="tag ${r.status==="Hoàn thành"?"":"w"}">${esc(r.status)}</span></div>${r.note?`<p>${esc(r.note)}</p>`:""}<p class="mut">${r.ward?esc(wardName(r.ward))+"\n":""}${onQL1(r.lat,r.lng)?esc(onQL1(r.lat,r.lng))+"\n":""}${esc(unitName(r.unitId))} · ${esc(r.ownerName)} · ${day(r.updatedAt)}</p>${canM(me,"data","sua")||canM(me,"data","xoa")||r.ward||r.lat!=null?`<div class="row">${r.ward||r.lat!=null?`<button data-a="map" data-id="${esc(r.id)}">Bản đồ</button>`:""}${canM(me,"data","sua")?`<button data-a="edit" data-id="${esc(r.id)}">Sửa</button>`:""}${canM(me,"data","xoa")?`<button class="bad" data-a="del" data-id="${esc(r.id)}">Xóa</button>`:""}</div>`:""}</div>`).join("")||`<p class="empty">${data.records.length?"Không có mục nào khớp.":"Chưa có dữ liệu."}</p>`; }
   if(tab==="users")h=[...data.users].sort((a,b)=>a.name.localeCompare(b.name,"vi")).map(u=>`<div class="item"><div class="head"><h3>${esc(u.name)}</h3><span class="tag ${u.active?"":"b"}">${u.active?ROLES[u.role]:"Đã khóa"}</span></div><p class="mut">${esc(u.username)} · ${esc(unitName(u.unitId))}
-${isAdmin(u)?"Toàn quyền":(Object.keys(FUNCS).filter(f=>u.perms[f]).map(f=>FUNCS[f]).join(", ")||"Chưa có quyền nào")+" · "+SCOPES[u.scope]}</p>${u.uid===me.uid?"":`<div class="row"><button data-a="edit" data-id="${esc(u.uid)}">Phân quyền</button><button data-a="lock" data-id="${esc(u.uid)}">${u.active?"Khóa":"Mở khóa"}</button><button data-a="reset" data-id="${esc(u.uid)}">Cấp lại mật khẩu</button><button class="bad" data-a="del" data-id="${esc(u.uid)}">Xóa</button></div>`}</div>`).join("");
+${isAdmin(u)?"Toàn quyền":esc(permText(u))+"\nPhạm vi: "+SCOPES[u.scope]}</p>${u.uid===me.uid?"":`<div class="row"><button data-a="edit" data-id="${esc(u.uid)}">Phân quyền</button><button data-a="lock" data-id="${esc(u.uid)}">${u.active?"Khóa":"Mở khóa"}</button><button data-a="reset" data-id="${esc(u.uid)}">Cấp lại mật khẩu</button><button class="bad" data-a="del" data-id="${esc(u.uid)}">Xóa</button></div>`}</div>`).join("");
   if(tab==="lich"){ if($("#lMon"))$("#lMon").textContent="Tháng "+lichM.split("-").reverse().join("/");
-    if(!can(me,"xem"))h='<p class="empty">Bạn chưa được cấp quyền xem dữ liệu.</p>'; else {
-    const ed=can(me,"them")||can(me,"sua"), td=ymd(new Date());
+    if(!canM(me,"lich","xem"))h='<p class="empty">Bạn chưa được cấp quyền xem dữ liệu.</p>'; else {
+    const ed=canM(me,"lich","them")||canM(me,"lich","sua"), td=ymd(new Date());
     h=`<div class="lgrid">${lichDays().map(d=>{const x=lichGet(d),w=new Date(d+"T00:00").getDay();
       return `<div class="item lday${d===td?" ltoday":""}${w===0||w===6?" lwk":""}"${ed?` role="button" tabindex="0" data-a="day" data-id="${d}"`:""}><div class="head"><h3>${LWD[w]}, ${d.slice(8)}/${d.slice(5,7)}</h3>${d===td?'<span class="tag">Hôm nay</span>':""}</div>
       ${LROLE.map(([k,t])=>x[k]?.length?`<p class="lrow"><b>${t}:</b> ${esc(x[k].map(cbName).join(", "))}</p>`:"").join("")}${x.nd?`<p class="lrow"><b>Nội dung:</b> ${esc(x.nd)}</p>`:""}${!LROLE.some(([k])=>x[k]?.length)&&!x.nd?'<p class="mut">Chưa phân công</p>':""}</div>`;}).join("")}</div>`;
     if(!data.cbcs.length)h='<p class="mut" style="margin-bottom:10px">Chưa có danh sách CBCS. Hãy nhập danh sách ở mục Danh sách CBCS trước.</p>'+h; } }
-  if(tab==="cbcs"){ if(!can(me,"xem"))h='<p class="empty">Bạn chưa được cấp quyền xem dữ liệu.</p>'; else {
+  if(tab==="cbcs"){ if(!canM(me,"cbcs","xem"))h='<p class="empty">Bạn chưa được cấp quyền xem dữ liệu.</p>'; else {
     const tos=[...new Set(data.cbcs.map(x=>x.to||"").filter(Boolean))].sort((a,b)=>cbTo(a)-cbTo(b)||a.localeCompare(b,"vi")), sel=$("#st");
     if(sel&&sel.dataset.k!==tos.join("|")){ sel.dataset.k=tos.join("|"); sel.innerHTML='<option value="">Mọi tổ</option>'+tos.map(t=>`<option ${t===cbF.to?"selected":""}>${esc(t)}</option>`).join(""); }
     const L=cbList(), on=data.cbcs.filter(x=>(x.tt||"Đang công tác")==="Đang công tác").length;
     if($("#cbSum"))$("#cbSum").textContent=`Tổng quân số ${data.cbcs.length} · Đang công tác ${on}`+(L.length!==data.cbcs.length?` · Đang hiện ${L.length}`:"");
-    h=L.map((x,i)=>`<div class="item"><div class="head"><h3>${i+1}. ${esc(x.ten)}</h3><span class="tag ${(x.tt||"Đang công tác")==="Đang công tác"?"":"w"}">${esc(x.tt||"Đang công tác")}</span></div><p class="mut">${esc([x.capBac,x.chucVu,x.to&&("Tổ/bộ phận: "+x.to)].filter(Boolean).join(" · "))}${x.soHieu?"\nSố hiệu: "+esc(x.soHieu):""}${x.sdt?`\nĐiện thoại: <a href="tel:${esc(String(x.sdt).replace(/[^\d+]/g,""))}">${esc(x.sdt)}</a>`:""}${x.ghiChu?"\n"+esc(x.ghiChu):""}</p>${can(me,"sua")||can(me,"xoa")?`<div class="row">${can(me,"sua")?`<button data-a="edit" data-id="${esc(x.id)}">Sửa</button>`:""}${can(me,"xoa")?`<button class="bad" data-a="del" data-id="${esc(x.id)}">Xóa</button>`:""}</div>`:""}</div>`).join("")||`<p class="empty">${data.cbcs.length?"Không có cán bộ nào khớp.":isAdmin(me)?"Chưa có danh sách. Bấm “Nhập từ file” để lấy từ PhanMem_QL_TBKTNV, hoặc “Thêm cán bộ”.":"Chưa có danh sách cán bộ."}</p>`; } }
+    h=L.map((x,i)=>`<div class="item"><div class="head"><h3>${i+1}. ${esc(x.ten)}</h3><span class="tag ${(x.tt||"Đang công tác")==="Đang công tác"?"":"w"}">${esc(x.tt||"Đang công tác")}</span></div><p class="mut">${esc([x.capBac,x.chucVu,x.to&&("Tổ/bộ phận: "+x.to)].filter(Boolean).join(" · "))}${bmOf(x.id)?"\nSơ đồ bộ máy: "+esc(bmOf(x.id)):""}${x.soHieu?"\nSố hiệu: "+esc(x.soHieu):""}${x.sdt?`\nĐiện thoại: <a href="tel:${esc(String(x.sdt).replace(/[^\d+]/g,""))}">${esc(x.sdt)}</a>`:""}${x.ghiChu?"\n"+esc(x.ghiChu):""}</p>${canM(me,"cbcs","sua")||canM(me,"cbcs","xoa")?`<div class="row">${canM(me,"cbcs","sua")?`<button data-a="edit" data-id="${esc(x.id)}">Sửa</button>`:""}${canM(me,"cbcs","xoa")?`<button class="bad" data-a="del" data-id="${esc(x.id)}">Xóa</button>`:""}</div>`:""}</div>`).join("")||`<p class="empty">${data.cbcs.length?"Không có cán bộ nào khớp.":isAdmin(me)?"Chưa có danh sách. Bấm “Nhập từ file” để lấy từ PhanMem_QL_TBKTNV, hoặc “Thêm cán bộ”.":"Chưa có danh sách cán bộ."}</p>`; } }
   if(tab==="units")h=[...data.units].sort((a,b)=>a.name.localeCompare(b.name,"vi",{numeric:true})).map(u=>`<div class="item"><h3>${esc(u.name)}</h3><p class="mut">${data.users.filter(x=>x.unitId===u.id).length} tài khoản</p><div class="row"><button data-a="edit" data-id="${esc(u.id)}">Đổi tên</button><button class="bad" data-a="del" data-id="${esc(u.id)}">Xóa</button></div></div>`).join("")||'<p class="empty">Chưa có tổ nào. Hãy thêm tổ trước khi tạo tài khoản.</p>';
   if(tab==="logs")h=data.logs.map(x=>`<div class="item"><p><b>${esc(x.action)}</b>: ${esc(x.target)}</p><p class="mut">${esc(x.by)} · ${day(x.at)}</p></div>`).join("")||'<p class="empty">Chưa có hoạt động.</p>';
   l.innerHTML=h;
@@ -1758,15 +1858,20 @@ function userDialog(u){
   ${u?`<p class="mut" style="margin-top:8px">Tên đăng nhập: ${esc(u.username)}</p>`:`<label>Tên đăng nhập<input name="username" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30"></label>${passField()}`}
   <label>Tổ/đơn vị<select name="unitId"><option value="">Chưa có tổ</option>${opts(unitMap(),u?.unitId)}</select></label>
   <label>Vai trò<select name="role">${opts(ROLES,r)}</select></label><div id="fine"><p class="mut" style="margin-top:6px">Chọn vai trò sẽ điền sẵn quyền bên dưới, bạn chỉnh thêm cho từng người được.</p>
-  <fieldset><legend>Chức năng</legend><div class="grid">${Object.entries(FUNCS).map(([k,t])=>`<label class="check"><input type="checkbox" name="f_${k}" ${v.perms[k]?"checked":""}>${t}</label>`).join("")}</div></fieldset>
+  <fieldset><legend>Quyền theo từng mục</legend><div style="overflow:auto"><table class="ltab pm"><thead><tr><th>Mục</th>${Object.values(FUNCS).map(t=>`<th>${t}</th>`).join("")}</tr></thead><tbody>${Object.entries(MODS).map(([k,t])=>`<tr><td>${t}</td>${Object.keys(FUNCS).map(f=>`<td>${!MODF[k]||MODF[k].includes(f)?`<input type="checkbox" name="p_${k}_${f}" aria-label="${t}: ${FUNCS[f]}" ${canM({perms:v.perms,mp:v.mp},k,f)?"checked":""}>`:"–"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+  <div class="row" style="margin-top:8px"><button type="button" id="pmAll">Chọn hết</button><button type="button" id="pmView">Chỉ xem tất cả</button><button type="button" id="pmNone">Bỏ hết</button></div>
+  <style>.pm{border-collapse:collapse;width:100%;font-size:14px}.pm th,.pm td{border:1px solid var(--line);padding:6px 8px;text-align:center}.pm td:first-child,.pm th:first-child{text-align:left}.pm input{width:20px;height:20px}</style></fieldset>
   <label>Phạm vi dữ liệu<select name="scope">${opts(SCOPES,v.scope)}</select></label></div><p class="mut" id="full" style="margin-top:8px">Admin có toàn quyền, kể cả quản lý tài khoản.</p>`,"Lưu",d=>{
     const name=d.name.trim()||fail("Hãy nhập họ tên."), username=u?u.username:d.username.trim().toLowerCase(); if(!u){checkUser(username);checkPass(d.p);}
-    const adm=d.role==="admin", x={username,name,role:d.role,unitId:d.unitId,perms:adm?PRESET.admin.perms:Object.fromEntries(Object.keys(FUNCS).map(k=>[k,d["f_"+k]==="on"])),scope:adm?"all":d.scope,active:u?u.active:true};
+    const adm=d.role==="admin", mp=Object.fromEntries(Object.keys(MODS).map(k=>[k,Object.fromEntries(Object.keys(FUNCS).map(f=>[f,adm||(d[`p_${k}_${f}`]==="on")]))]));
+    for(const k in mp){ if(MODF[k])for(const f in mp[k])if(!MODF[k].includes(f))mp[k][f]=false; if(!mp[k].xem&&Object.values(mp[k]).some(Boolean))fail(`Mục “${MODS[k]}”: cần bật Xem thì các quyền khác mới dùng được.`); }
+    const x={username,name,role:d.role,unitId:d.unitId,perms:adm?PRESET.admin.perms:Object.fromEntries(Object.keys(FUNCS).map(f=>[f,Object.values(mp).some(q=>q[f])])),mp,scope:adm?"all":d.scope,active:u?u.active:true};
     if(x.scope!=="all"&&!x.unitId)fail("Hãy chọn tổ/đơn vị cho người này.");
-    if(!x.perms.xem&&Object.values(x.perms).some(Boolean))fail("Cần bật quyền Xem thì các quyền khác mới dùng được.");
     return be.saveUser(u,x,d.p); });
   const E=f.elements, vis=()=>{const a=E.role.value==="admin";$("#fine").hidden=a;$("#full").hidden=!a;}; vis();
-  E.role.onchange=()=>{const p=PRESET[E.role.value];for(const k in FUNCS)E["f_"+k].checked=p.perms[k];E.scope.value=p.scope;vis();};
+  const setAll=fn=>{for(const k in MODS)for(const f in FUNCS)if(E[`p_${k}_${f}`])E[`p_${k}_${f}`].checked=fn(k,f);};
+  E.role.onchange=()=>{const p=PRESET[E.role.value];setAll((k,f)=>p.perms[f]);E.scope.value=p.scope;vis();};
+  $("#pmAll").onclick=()=>setAll(()=>true); $("#pmView").onclick=()=>setAll((k,f)=>f==="xem"); $("#pmNone").onclick=()=>setAll(()=>false);
 }
 function resetDialog(u){open("Cấp lại mật khẩu",`<p style="margin-top:8px">${esc(u.name)} (${esc(u.username)})</p>${passField()}`,"Cấp lại",d=>{checkPass(d.p);return be.resetPass(u,d.p);});}
 function passDialog(force){open("Đổi mật khẩu",`${force?'<p class="mut">Bạn đang dùng mật khẩu tạm. Hãy đặt mật khẩu riêng để tiếp tục.</p>':""}<label>Mật khẩu hiện tại<input name="o" type="password" autocomplete="current-password"></label><label>Mật khẩu mới (ít nhất 8 ký tự)<input name="p" type="password" autocomplete="new-password"></label><label>Nhập lại mật khẩu mới<input name="p2" type="password" autocomplete="new-password"></label>`,"Đổi mật khẩu",d=>{checkPass(d.p);if(d.p!==d.p2)fail("Hai mật khẩu chưa khớp.");if(d.p===d.o)fail("Mật khẩu mới phải khác mật khẩu cũ.");return be.changePass(d.o,d.p);},force);}
