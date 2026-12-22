@@ -748,6 +748,8 @@ body:has(.auth){background:linear-gradient(180deg,#166534 0%,#14532d 45%,#0d3a20
 @keyframes ttShine{to{background-position:-250% 0}}
 @keyframes lgFloat{50%{transform:translateY(-4px)}}
 @keyframes ktGlow{50%{box-shadow:0 0 0 5px rgba(245,184,61,.35),0 4px 18px rgba(245,184,61,.45)}}
+#bcnf,#qf{display:block;width:100%;height:calc(100dvh - 150px);min-height:520px;border:1px solid #e3ebe6;border-radius:14px;background:#fff;box-shadow:var(--sh1)}
+main.wide{max-width:1280px}
 @media(min-width:901px){
  .side{width:238px;transform:none;visibility:visible;box-shadow:4px 0 24px rgba(13,58,32,.18);padding-bottom:18px}#menu,#shade{display:none!important}
  .lay{padding-left:238px}.lay main{margin:0 auto;padding:18px 22px 76px}body:has(.side) #ktmark{left:calc(50% + 119px)}body:has(.side) #vndBar{left:238px}body:has(.side) .demo{margin-left:238px}
@@ -810,6 +812,7 @@ const MOC=MOC_KM.map(([y,x,km])=>({s:along(y,x).s,km})).sort((a,b)=>a.s-b.s);
 const conv=(v,f,t)=>{let i=1;while(i<MOC.length-1&&v>MOC[i][f])i++;const a=MOC[i-1],b=MOC[i];return a[t]+(v-a[f])*(b[t]-a[t])/(b[f]-a[f]);};
 const S2KM=s=>conv(s,"s","km"), KM2S=k=>conv(k,"km","s");
 const KM0=S2KM(0),KM1=S2KM(cumKm.at(-1));
+window.QMAP={wards:GEO.wards,border:GEO.border,main:QL1.main,tunnels:QL1.tunnels,KM0,KM1,atS:(...a)=>atS(...a),KM2S:k=>KM2S(k)};
 const atS=s=>{let i=1;while(i<cumKm.length-1&&s>cumKm[i])i++;const t=(s-cumKm[i-1])/(cumKm[i]-cumKm[i-1]),a=QL1.main[i-1],b=QL1.main[i];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];};
 /* Điểm cách tuyến không quá 300 m thì coi là trên QL1 */
 function onQL1(y,x){ if(y==null)return ""; const m=along(y,x), t=QL1.tunnels.find(t=>{const d=nearLine(t.line,y,x).d;return d<.3&&d<m.d-.02;}); return t?"Quốc lộ 1, nhánh "+t.name:m.d<.3?"Quốc lộ 1, khoảng Km"+Math.round(S2KM(m.s)):""; }
@@ -830,10 +833,11 @@ function demoBackend(){
     users:[mk("a","admin","Quản trị viên","admin",""),mk("b","quanly","Quản lý Tổ 1","quanly","t1"),mk("c","nhanvien","Nhân viên Tổ 1","nhanvien","t1"),mk("d","chixem","Người xem Tổ 2","chixem","t2")],
     records:[["Lập kế hoạch tuần","t1","quanly","Quản lý Tổ 1",1],["Tổng hợp số liệu tháng","t1","nhanvien","Nhân viên Tổ 1",0],["Kiểm tra thiết bị","t2","admin","Quản trị viên",2]]
       .map(([title,unitId,owner,ownerName,s],i)=>({...[[12.68,108.04],[13.28,109.26],[13.09,109.3]].map(([lat,lng])=>({lat,lng,ward:wardAt(lat,lng)}))[i],id:"r"+i,title,note:"Dữ liệu mẫu",status:STATUS[s],unitId,owner,ownerName,updatedAt:now-i*864e5})),
+    reports:[], apps:{}, ct:[],
     logs:[]
   };
   const pass={a:"123456",b:"123456",c:"123456",d:"123456"}; let me=null,emit,subs=new Set();
-  const view=c=>c==="records"?(me&&can(me,"xem")?db.records.filter(r=>inScope(me,r)):[]):c==="units"?db.units:me&&isAdmin(me)?db[c]:[];
+  const view=c=>c==="ct"?(me&&can(me,"xem")?db.ct:[]):(c==="records"||c==="reports")?(me&&can(me,"xem")?db[c].filter(r=>inScope(me,r)):[]):c==="units"?db.units:me&&isAdmin(me)?db[c]:[];
   const bump=()=>{ if(me){me=db.users.find(u=>u.uid===me.uid); emit(me?.active?{state:"in",me:{...me}}:{state:"out"});} subs.forEach(s=>s.cb(view(s.c).map(x=>({...x})))); };
   const log=(action,target)=>db.logs.unshift({id:rid(),by:me.username,action,target,at:Date.now()});
   const adm=()=>isAdmin(me)||fail("Bạn không có quyền này.");
@@ -849,7 +853,12 @@ function demoBackend(){
     async saveUnit(id,name){adm(); if(id)db.units.find(x=>x.id===id).name=name; else db.units.push({id:rid(),name}); log(id?"Đổi tên tổ":"Thêm tổ",name); bump();},
     async removeUnit(u){adm(); if(db.records.some(r=>r.unitId===u.id))fail("Tổ này còn dữ liệu nên chưa xóa được."); db.units=db.units.filter(x=>x.id!==u.id); log("Xóa tổ",u.name); bump();},
     async saveRecord(old,d){ if(!can(me,old?"sua":"them"))fail("Bạn không có quyền này."); if(old)Object.assign(db.records.find(r=>r.id===old.id),d,{updatedAt:Date.now()}); else db.records.push({id:rid(),...d,owner:me.username,ownerName:me.name,updatedAt:Date.now()}); log(old?"Sửa dữ liệu":"Thêm dữ liệu",d.title); bump();},
-    async removeRecord(r){ if(!can(me,"xoa"))fail("Bạn không có quyền này."); db.records=db.records.filter(x=>x.id!==r.id); log("Xóa dữ liệu",r.title); bump();}
+    async removeRecord(r){ if(!can(me,"xoa"))fail("Bạn không có quyền này."); db.records=db.records.filter(x=>x.id!==r.id); log("Xóa dữ liệu",r.title); bump();},
+    async getApp(id){ return db.apps[id]||null; },
+    async ctWrite(ops){ for(const o of ops){ const i=db.ct.findIndex(x=>x.id===o.id); if(o.del){ if(!can(me,"xoa"))fail("Bạn không có quyền này."); if(i>=0)db.ct.splice(i,1); } else { if(!can(me,i>=0?"sua":"them"))fail("Bạn không có quyền này."); const d={id:o.id,...o.doc,by:me.username,updatedAt:Date.now()}; i>=0?db.ct[i]=d:db.ct.push(d); } } bump(); },
+    async setApp(id,html,name){ adm(); db.apps[id]={html,name}; log("Cài phần mềm",name); },
+    async saveReport(old,d){ if(!can(me,old?"sua":"them"))fail("Bạn không có quyền này."); if(old)Object.assign(db.reports.find(r=>r.id===old.id),d,{updatedAt:Date.now()}); else db.reports.push({id:rid(),...d,unitId:me.unitId,owner:me.username,ownerName:me.name,updatedAt:Date.now()}); log(old?"Sửa báo cáo ngày":"Lưu báo cáo ngày",d.ngay+" · "+d.to); bump(); },
+    async removeReport(r){ if(!can(me,"xoa"))fail("Bạn không có quyền này."); db.reports=db.reports.filter(x=>x.id!==r.id); log("Xóa báo cáo ngày",r.ngay+" · "+r.to); bump(); }
   };
 }
 
@@ -891,7 +900,8 @@ async function fireBackend(){
     async logout(){ unMe?.();unMe=null;me=null; emit({state:"out"}); await U.signOut(auth); },
     async changePass(o,n){ const u=auth.currentUser; await U.reauthenticateWithCredential(u,U.EmailAuthProvider.credential(u.email,o)); await U.updatePassword(u,n); if(me.mustChange)await F.updateDoc(D("users",u.uid),{mustChange:false}); },
     watch(c,cb){ let q=C(c);
-      if(c==="records"&&!isAdmin(me)){ if(!can(me,"xem")){cb([]);return()=>{};} if(me.scope==="unit")q=F.query(q,F.where("unitId","==",me.unitId)); if(me.scope==="own")q=F.query(q,F.where("owner","==",me.username)); }
+      if(c==="ct"&&!can(me,"xem")){cb([]);return()=>{};}
+      if((c==="records"||c==="reports")&&!isAdmin(me)){ if(!can(me,"xem")){cb([]);return()=>{};} if(me.scope==="unit")q=F.query(q,F.where("unitId","==",me.unitId)); if(me.scope==="own")q=F.query(q,F.where("owner","==",me.username)); }
       if(c==="logs")q=F.query(q,F.orderBy("at","desc"),F.limit(200));
       return F.onSnapshot(q,s=>cb(s.docs.map(d=>{const x=d.data({serverTimestamps:"estimate"}); for(const k of["at","updatedAt"])if(x[k]?.toMillis)x[k]=x[k].toMillis(); return c==="users"?{...x,uid:d.id}:{...x,id:d.id};})),e=>{cb([]);if(me)toast(viErr(e));}); },
     async saveUser(old,d,p){
@@ -904,9 +914,18 @@ async function fireBackend(){
     async saveUnit(id,name){ const b=F.writeBatch(db); b.set(id?D("units",id):F.doc(C("units")),{name}); log(b,id?"Đổi tên tổ":"Thêm tổ",name); await b.commit(); },
     async removeUnit(u){ const s=await F.getDocs(F.query(C("records"),F.where("unitId","==",u.id),F.limit(1))); if(!s.empty)fail("Tổ này còn dữ liệu nên chưa xóa được."); const b=F.writeBatch(db); b.delete(D("units",u.id)); log(b,"Xóa tổ",u.name); await b.commit(); },
     async saveRecord(old,d){ const b=F.writeBatch(db), t={updatedAt:F.serverTimestamp()}; if(old)b.update(D("records",old.id),{...d,...t}); else b.set(F.doc(C("records")),{...d,...t,owner:me.username,ownerName:me.name}); log(b,old?"Sửa dữ liệu":"Thêm dữ liệu",d.title); await b.commit(); },
-    async removeRecord(r){ const b=F.writeBatch(db); b.delete(D("records",r.id)); log(b,"Xóa dữ liệu",r.title); await b.commit(); }
+    async removeRecord(r){ const b=F.writeBatch(db); b.delete(D("records",r.id)); log(b,"Xóa dữ liệu",r.title); await b.commit(); },
+    async getApp(id){ const s=await F.getDoc(D("apps",id)); if(!s.exists())return null; const a=s.data(); if(!a.parts)return a;
+      const ps=await Promise.all(Array.from({length:a.parts},(_,i)=>F.getDoc(D("apps",id+"_p"+i)))); if(ps.some(p=>!p.exists()))fail("Phần mềm cài chưa đủ, admin hãy cài lại."); return {...a,html:ps.map(p=>p.data().html).join("")}; },
+    async ctWrite(ops){ for(let i=0;i<ops.length;i+=400){ const b=F.writeBatch(db); for(const o of ops.slice(i,i+400)){ if(o.del)b.delete(D("ct",o.id)); else b.set(D("ct",o.id),{...o.doc,by:me.username,updatedAt:F.serverTimestamp()}); } await b.commit(); } },
+    async setApp(id,html,name){ const b=F.writeBatch(db), t={name,by:me.username,updatedAt:F.serverTimestamp()};
+      if(html.length<=250000)b.set(D("apps",id),{...t,html}); else { const n=Math.ceil(html.length/250000); for(let i=0;i<n;i++)b.set(D("apps",id+"_p"+i),{html:html.slice(i*250000,(i+1)*250000)}); b.set(D("apps",id),{...t,parts:n}); }
+      log(b,"Cài phần mềm",name); await b.commit(); },
+    async saveReport(old,d){ const b=F.writeBatch(db), t={updatedAt:F.serverTimestamp()}; if(old)b.update(D("reports",old.id),{...d,...t}); else b.set(D("reports",d.ngay+"_"+hashId(d.to+"|"+me.unitId)),{...d,...t,unitId:me.unitId,owner:me.username,ownerName:me.name}); log(b,old?"Sửa báo cáo ngày":"Lưu báo cáo ngày",d.ngay+" · "+d.to); await b.commit(); },
+    async removeReport(r){ const b=F.writeBatch(db); b.delete(D("reports",r.id)); log(b,"Xóa báo cáo ngày",r.ngay+" · "+r.to); await b.commit(); }
   };
 }
+const hashId=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(const c of s){const k=c.codePointAt(0);a=Math.imul(a^k,2654435761);b=Math.imul(b^k,1597334677);}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(b>>>0).toString(36)+(a>>>0).toString(36);};
 function viErr(e){
   if(e.vi)return e.message; const c=e.code||""; console.error(e);
   if(/invalid-credential|wrong-password|user-not-found/.test(c))return"Sai tên đăng nhập hoặc mật khẩu.";
@@ -927,18 +946,18 @@ const opts=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${esc(k)}" ${k=
 const opts2=(a,v)=>a.map(([k,t])=>`<option value="${esc(k)}" ${k===v?"selected":""}>${esc(t)}</option>`).join("");
 const day=t=>t?new Date(t).toLocaleString("vi-VN",{dateStyle:"short",timeStyle:"short"}):"";
 let tt; const toast=m=>{$("#toast").textContent=m;clearTimeout(tt);tt=setTimeout(()=>$("#toast").textContent="",3500);};
-let be, me=null, tab="data", data={users:[],units:[],records:[],logs:[]}, loaded={}, subs=[], subKey="", flt={q:"",st:""};
+let meSig="", be, me=null, tab="data", data={users:[],units:[],records:[],reports:[],ct:[],logs:[]}, loaded={}, subs=[], subKey="", flt={q:"",st:""};
 const unitName=id=>data.units.find(u=>u.id===id)?.name||"Chưa có tổ";
 const unitMap=()=>Object.fromEntries(data.units.map(u=>[u.id,u.name]));
 const demoBar=DEMO?'<div class="demo">Chế độ dùng thử: dữ liệu mất khi tải lại trang</div>':"";
 
 function onState(s){
   if(s.state==="out"&&!me&&!s.msg&&app.querySelector("input[name=u]")&&!app.querySelector("input[name=p2]"))return;
-  if(s.state!=="in"){ document.documentElement.style.cssText=""; me=null; killMap(); focusRec=null; subs.forEach(f=>f()); subs=[];subKey="";data={users:[],units:[],records:[],logs:[]};loaded={};tab="data";flt={q:"",st:""}; if(dlg.open)dlg.close(); return s.state==="setup"?setupView():loginView(s.msg); }
-  const fresh=!me; me=s.me;
+  if(s.state!=="in"){ document.documentElement.style.cssText=""; bcnSrc=null; bcnFrame=null; qSrc=null; qFrame=null; ctOn=false; meSig=""; me=null; killMap(); focusRec=null; subs.forEach(f=>f()); subs=[];subKey="";data={users:[],units:[],records:[],reports:[],ct:[],logs:[]};loaded={};tab="data";flt={q:"",st:""}; if(dlg.open)dlg.close(); return s.state==="setup"?setupView():loginView(s.msg); }
+  const fresh=!me, sig=JSON.stringify(s.me); if(!fresh&&sig===meSig)return; meSig=sig; me=s.me;
   const key=JSON.stringify([me.uid,me.role,me.scope,me.unitId,can(me,"xem")]);
-  if(key!==subKey){ subs.forEach(f=>f()); subKey=key; loaded={};
-    subs=["units","records",...(isAdmin(me)?["users","logs"]:[])].map(c=>be.watch(c,r=>{data[c]=r;loaded[c]=true;if(me)body();})); }
+  if(key!==subKey){ subs.forEach(f=>f()); subKey=key; loaded={}; ctOn=false;
+    subs=["units","records","reports",...(isAdmin(me)?["users","logs"]:[])].map(c=>be.watch(c,r=>{data[c]=r;loaded[c]=true;if(me)body();})); }
   if(!isAdmin(me)&&["users","units","logs"].includes(tab))tab="data";
   shell(); if(fresh&&me.mustChange)passDialog(true);
 }
@@ -957,6 +976,184 @@ function loginView(msg){
   wire(app.querySelector("form"),d=>be.login(d.u.trim().toLowerCase(),d.p));
   app.querySelectorAll("[data-demo]").forEach(b=>b.onclick=()=>be.login(b.dataset.demo,"123456").catch(()=>toast("Tài khoản mẫu này đã bị khóa, xóa hoặc đổi mật khẩu.")));
 }
+/* ----- Báo cáo ngày: phần mềm do admin cài, báo cáo lưu chung trên Firebase ----- */
+const BCN_SKEY="baocao-ngay-luu-v1"; let bcnSrc=null, bcnFrame=null, bcnShown="";
+const bcnSV=()=>{const o={};for(const r of data.reports){try{o[r.key]=JSON.parse(r.data);}catch{}}return o;};
+const bcnLS=k=>`bcn:${me?.uid}:${k}`;
+window.BCN={
+  get(k){ if(k===BCN_SKEY)return JSON.stringify(bcnSV()); try{return localStorage.getItem(bcnLS(k));}catch{return null;} },
+  set(k,v){ if(k!==BCN_SKEY){ try{v==null?localStorage.removeItem(bcnLS(k)):localStorage.setItem(bcnLS(k),v);}catch{} return; } bcnSync(v==null?{}:JSON.parse(v)); }
+};
+async function bcnSync(nv){
+  const cur=Object.fromEntries(data.reports.map(r=>[r.key,r])), jobs=[];
+  for(const k in nv){ const d=JSON.stringify(nv[k]); if(cur[k]?.data===d)continue;
+    if(d.length>200000){jobs.push(Promise.reject(Object.assign(new Error("Báo cáo quá lớn."),{vi:true})));continue;}
+    jobs.push(be.saveReport(cur[k]||null,{key:k,ngay:String(nv[k].ngay||""),to:String(nv[k].to||"").trim(),data:d})); }
+  for(const k in cur) if(!(k in nv)) jobs.push(be.removeReport(cur[k]));
+  const bad=(await Promise.allSettled(jobs)).find(x=>x.status==="rejected");
+  if(bad){ toast("Không lưu được lên máy chủ: "+viErr(bad.reason)); bcnShown=""; bcnPush(true); }
+}
+function bcnPush(force){ const w=bcnFrame?.contentWindow, j=JSON.stringify(bcnSV()); if(!w||(!force&&j===bcnShown))return; bcnShown=j;
+  if(w.__bcnSV)w.__bcnSV(JSON.parse(j)); }
+function bcnMount(){
+  const box=$("#bcnBox"); if(!box||bcnFrame||!bcnSrc||!loaded.reports)return;
+  let h=bcnSrc.replace(/\blocalStorage\b/g,"__LS").replace("let SV=load(SKEY)||{};",()=>"let SV=load(SKEY)||{};window.__bcnSV=v=>{SV=v;Object.values(SV).forEach(norm);refreshSaved();render();if(location.hash==='#thongke')stats()};");
+  const inj='<script>window.__LS={getItem:k=>parent.BCN.get(k),setItem:(k,v)=>parent.BCN.set(k,String(v)),removeItem:k=>parent.BCN.set(k,null)};<\/script><style>#wm{display:none!important}</style>';
+  h=/<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,m=>m+inj):inj+h;
+  bcnShown=JSON.stringify(bcnSV());
+  const f=document.createElement("iframe"); f.id="bcnf"; f.title="Phần mềm Báo cáo ngày"; f.allow="clipboard-write"; f.srcdoc=h; bcnFrame=f; box.replaceChildren(f);
+}
+function bcnBody(){ if(!bcnFrame)return bcnMount(); bcnPush(); }
+async function bcnPage(m){
+  m.innerHTML=`<div class="top"><h2>Báo cáo ngày</h2>${isAdmin(me)?'<div class="row"><button id="bcnUp">Cài hoặc cập nhật phần mềm</button><input type="file" id="bcnFile" accept=".html,.htm,text/html" hidden></div>':""}</div><div id="bcnBox"><p class="empty">Đang tải…</p></div>`;
+  if(isAdmin(me)){ $("#bcnUp").onclick=()=>$("#bcnFile").click();
+    $("#bcnFile").onchange=async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f)return;
+      try{ const h=await f.text();
+        if(!h.includes(BCN_SKEY))fail("File này không phải phần mềm Báo cáo ngày.");
+        if(new Blob([h]).size>1000000)fail("File quá lớn (tối đa khoảng 1 MB).");
+        await be.setApp("bcn",h,f.name); bcnSrc=h; toast("Đã cài phần mềm Báo cáo ngày"); if(tab==="bcn")page(); }
+      catch(x){ toast(viErr(x)); } }; }
+  if(!can(me,"xem")){ $("#bcnBox").innerHTML='<p class="empty">Bạn chưa được cấp quyền xem dữ liệu.</p>'; return; }
+  if(!bcnSrc){ try{ bcnSrc=(await be.getApp("bcn"))?.html||null; }catch(x){ if(tab==="bcn"&&$("#bcnBox"))$("#bcnBox").innerHTML=`<p class="empty">${esc(viErr(x))}</p>`; return; } }
+  if(tab!=="bcn"||!$("#bcnBox"))return;
+  if(!bcnSrc){ $("#bcnBox").innerHTML=`<p class="empty">${isAdmin(me)?"Chưa cài phần mềm. Bấm “Cài hoặc cập nhật phần mềm” rồi chọn file Báo cáo ngày.html.":"Admin chưa cài phần mềm Báo cáo ngày."}</p>`; return; }
+  bcnMount();
+}
+
+/* ----- Quản lý công tác: lịch trực, điều tra cơ bản, TNGT; dữ liệu các mục này dùng chung trên Firebase ----- */
+const Q_KEY="quanly-congtac:bienban-kiemtra-dondoc";
+const Q_SYNC=["lich","lichtuan","nhansu","xe","thietbi","nhienlieu","toDS","tuyen","khaosat","kiennghi","tngt","tnnguoi","tnxe","tncon","giaitrinh"];
+let qSrc=null, qFrame=null, ctOn=false, qBusy=Promise.resolve();
+const qLS=k=>`qlct:${me?.uid}:${k}`;
+const qTram=x=>!x?.doi||/tuy an/i.test(x.doi); // chỉ cán bộ Trạm CSGT Tuy An
+const qId=(s,k)=>(s+"~"+k).replace(/\//g,"_");
+function qFlat(m){ const o={}; for(const s in (m||{})){ const v=m[s];
+    if(s==="lich"&&v&&typeof v==="object")for(const ym in v)o[qId("lich",ym)]={s,k:ym,i:0,data:JSON.stringify(v[ym])};
+    else if(Array.isArray(v)){ if(Q_SYNC.includes(s))v.forEach((x,i)=>{ if(s==="nhansu"&&!qTram(x))return; if(x&&x.id!=null)o[qId(s,x.id)]={s,k:String(x.id),i,data:JSON.stringify(x)}; }); }
+    else o[qId("m",s)]={s:"m",k:s,i:0,data:JSON.stringify(v??null)}; }
+  return o; }
+function qBuild(){ const m={}, arr={}; for(const s of Q_SYNC)m[s]=s==="lich"?{}:[];
+  for(const d of data.ct){ let v; try{v=JSON.parse(d.data);}catch{continue;}
+    if(d.s==="lich")m.lich[d.k]=v; else if(d.s==="m")m[d.k]=v; else (arr[d.s]??=[]).push([d.i||0,v]); }
+  for(const s in arr)m[s]=arr[s].sort((a,b)=>a[0]-b[0]).map(x=>x[1]); return m; }
+window.QLCT={
+  get(k){ let loc=null; try{loc=localStorage.getItem(qLS(k));}catch{} if(k!==Q_KEY||!data.ct.length)return loc;
+    let db=null; try{db=JSON.parse(loc||"null");}catch{} db=db&&Array.isArray(db.records)?db:{settings:{},records:[],m:{}};
+    db.m={...(db.m||{}),...qBuild()}; return JSON.stringify(db); },
+  set(k,v){ try{v==null?localStorage.removeItem(qLS(k)):localStorage.setItem(qLS(k),v);}catch{} if(k===Q_KEY&&v!=null){ const m=JSON.parse(v).m; qBusy=qBusy.then(()=>qSync(m)); } }
+};
+async function qSync(m){
+  const cur=Object.fromEntries(data.ct.map(d=>[d.id,d])), nv=qFlat(m), ops=[]; let deny="";
+  for(const id in nv){ const c=cur[id]; if(c&&c.data===nv[id].data)continue; if(nv[id].data.length>900000){deny="Một mục quá lớn, không lưu lên máy chủ được.";continue;}
+    if(!can(me,c?"sua":"them")){deny="Bạn không có quyền "+(c?"sửa":"thêm")+" dữ liệu.";continue;} ops.push({id,doc:nv[id]}); }
+  for(const id in cur) if(!(id in nv)&&cur[id].s!=="m"){ if(!can(me,"xoa")){deny="Bạn không có quyền xóa dữ liệu.";continue;} ops.push({id,del:true}); }
+  try{ if(ops.length)await be.ctWrite(ops); }catch(x){ deny=viErr(x); }
+  if(deny){ toast("Không lưu được lên máy chủ: "+deny); qPush(true); }
+}
+function qPush(force){ const w=qFrame?.contentWindow; if(w?.__qlctSet)w.__qlctSet(qBuild(),force); }
+function qMount(){
+  const box=$("#qBox"); if(!box||qFrame||!qSrc||!loaded.ct)return;
+  if(!data.ct.length&&!isAdmin(me)){ box.innerHTML='<p class="empty">Admin cần mở mục này một lần để khởi tạo dữ liệu.</p>'; return; }
+  const inj='<script>(()=>{const o={};for(const[n,f]of Object.entries({getItem:k=>parent.QLCT.get(k),setItem:(k,v)=>parent.QLCT.set(k,String(v)),removeItem:k=>parent.QLCT.set(k,null)}))Object.defineProperty(o,n,{value:f});window.__LS=o;})();<\/script><style>.savebox{display:none!important}</style>';
+  const tail=`<script>(()=>{VIEWS.dmap={title:"Bản đồ điều tra cơ bản",desc:"Đoạn tuyến, điểm đen, kiến nghị và biên bản khảo sát trên bản đồ tỉnh",tools:"",render:${qMapRender.toString()}};const KEEP=[["lich","LỊCH TRỰC, LÀM VIỆC"],["nsv","CÁN BỘ"],["dtuyen","ĐIỀU TRA CƠ BẢN"],["dban",""],["dmap",""],["tngt","TAI NẠN GIAO THÔNG"]];
+const keep={};for(const[k,g]of KEEP)if(VIEWS[k])keep[k]={...VIEWS[k],grp:g||undefined};for(const k of Object.keys(VIEWS))delete VIEWS[k];Object.assign(VIEWS,keep);if(VIEWS.nsv?.tabs){const t=VIEWS.nsv.tabs,i=t.findIndex(x=>x[0]==="all");if(i>=0)t.splice(i,1);VIEWS.nsv.desc="Hồ sơ cán bộ, chiến sĩ của Trạm";}
+const G=go;go=function(k){const r=ROUTE[k]?ROUTE[k]()[0]:k;if(!VIEWS[r])k=Object.keys(VIEWS)[0];return G(k);};
+let pend=null;const busy=()=>edit||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||"");
+window.__qlctSet=(m,force)=>{pend=m;if(!force&&busy())return;pend=null;let ch=false;for(const k in m)if(JSON.stringify(DB.m[k])!==JSON.stringify(m[k])){DB.m[k]=m[k];ch=true;}if(ch){ensureM(false);redraw();}};
+setInterval(()=>{if(pend&&!busy())window.__qlctSet(pend);},1500);
+go(Object.keys(VIEWS)[0]);if(parent.QLCT.init)persist();})();<\/script>`;
+  let h=qSrc.replace(/\blocalStorage\b/g,"__LS");
+  const LJ=[...document.scripts].find(x=>x.type!=="module"&&x.textContent.trimStart().startsWith("/* @preserve"))?.textContent||"", LC=document.querySelector("style")?.textContent||"";
+  const inj2=inj+"<style>"+LC+"</style><script>"+LJ+"<\/script><script>window.__LL=window.L;<\/script>";
+  h=/<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,x=>x+inj2):inj2+h;
+  const i=h.lastIndexOf("</body>"); h=i>=0?h.slice(0,i)+tail+h.slice(i):h+tail;
+  window.QLCT.init=!data.ct.length;
+  const f=document.createElement("iframe"); f.id="qf"; f.title="Quản lý công tác"; f.allow="clipboard-write"; f.srcdoc=h; qFrame=f; box.replaceChildren(f);
+}
+/* Lấy danh sách CBCS Trạm từ một phần mềm cùng loại (ví dụ PhanMem_QL_TBKTNV.html) */
+function qReadTram(html){ return new Promise((ok,no)=>{
+  const id="r"+rid(), f=document.createElement("iframe"); f.style.display="none";
+  const done=(v,err)=>{ clearTimeout(t); delete window[id]; f.remove(); err?no(err):ok(v); }, t=setTimeout(()=>done(null,Object.assign(new Error("Không đọc được danh sách từ file này."),{vi:true})),45000);
+  window[id]=v=>done(v);
+  const inj='<script>(()=>{const o={};for(const[n,fn]of Object.entries({getItem:()=>null,setItem:()=>{},removeItem:()=>{}}))Object.defineProperty(o,n,{value:fn});window.__LS=o;window.alert=window.confirm=window.prompt=()=>false;})();<\/script>';
+  const tail=`<script>setTimeout(()=>{try{parent["${id}"](JSON.parse(JSON.stringify(DB.m.nhansu.filter(x=>!x.doi||/tuy an/i.test(x.doi)))))}catch(e){parent["${id}"](null)}},300);<\/script>`;
+  let h=html.replace(/\blocalStorage\b/g,"__LS"); h=/<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,x=>x+inj):inj+h;
+  const i=h.lastIndexOf("</body>"); h=i>=0?h.slice(0,i)+tail+h.slice(i):h+tail; f.srcdoc=h; document.body.append(f); }); }
+async function qImportCB(file){
+  toast("Đang đọc danh sách CBCS…");
+  const html=await file.text(); if(!html.includes(Q_KEY))fail("File này không phải phần mềm cùng loại.");
+  const src=await qReadTram(html); if(!Array.isArray(src))fail("Không đọc được danh sách CBCS trong file này.");
+  const list=src.filter(x=>x&&!x.sample&&String(x.ten||"").trim()); if(!list.length)fail("File không có cán bộ nào của Trạm.");
+  const nm=x=>String(x||"").normalize("NFC").trim().toLowerCase().replace(/\s+/g," ");
+  const cur=data.ct.filter(d=>d.s==="nhansu").map(d=>{try{return JSON.parse(d.data);}catch{return null;}}).filter(Boolean);
+  const byName=new Map(cur.map(x=>[nm(x.ten),x])), used=new Set(), ops=[]; let add=0, upd=0;
+  list.forEach((x,i)=>{ const old=byName.get(nm(x.ten)); let id=old&&!used.has(old.id)?old.id:x.id;
+    if(!id||(!old&&cur.some(c=>c.id===id)))id="b"+rid(); used.add(id); const v={...x,id}; delete v.sample;
+    const d=JSON.stringify(v); if(old&&old.id===id){ if(JSON.stringify(old)!==d){upd++;ops.push({id:qId("nhansu",id),doc:{s:"nhansu",k:id,i,data:d}});} else ops.push({id:qId("nhansu",id),doc:{s:"nhansu",k:id,i,data:d}}); }
+    else { add++; ops.push({id:qId("nhansu",id),doc:{s:"nhansu",k:id,i,data:d}}); } });
+  const gone=cur.filter(x=>!used.has(x.id)); gone.forEach(x=>ops.push({id:qId("nhansu",x.id),del:true}));
+  open("Cập nhật danh sách CBCS",`<p style="margin-top:8px">Theo file <b>${esc(file.name)}</b>, danh sách Trạm sẽ có <b>${list.length}</b> người:</p>
+  <p class="mut" style="margin-top:8px">Thêm mới: ${add} · Cập nhật thông tin: ${upd} · Bỏ khỏi danh sách: ${gone.length}</p>
+  ${gone.length?`<p class="mut" style="margin-top:8px">Người bị bỏ: ${esc(gone.map(x=>x.ten||"(không tên)").join(", "))}. Ô lịch trực đã xếp cho những người này sẽ trống.</p>`:""}`,"Cập nhật",async()=>{ await be.ctWrite(ops); });
+}
+/* Màn hình bản đồ trong mục Điều tra cơ bản: chạy bên trong phần mềm Công tác (dùng DB, esc của phần mềm) */
+function qMapRender(el){
+  const Q=parent.QMAP, LL=window.__LL; if(!Q||!LL){el.innerHTML='<div class="card">Không tải được bản đồ.</div>';return;}
+  const P=s=>String(s||"").toLowerCase().replace(/đ/g,"d").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const RX=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  const WR=Q.wards.map(w=>({w,re:new RegExp("(?:^|[^a-z])(?:xa|phuong|dia ban)\\s+"+RX(P(w.name))+"(?![a-z0-9])")})).sort((a,b)=>b.w.name.length-a.w.name.length);
+  const ward=(...t)=>{for(const x of t){const p=P(x);if(!p)continue;const h=WR.find(r=>r.re.test(p))||WR.find(r=>new RegExp("^\\s*"+RX(P(r.w.name))+"\\s*$").test(p))||WR.find(r=>/\s/.test(r.w.name)&&new RegExp("(?:^|[^a-z0-9])"+RX(P(r.w.name))+"(?![a-z0-9])").test(p));if(h)return h.w;}return null;};
+  const isQL1=t=>/(^|[^a-z0-9])(ql\.?\s*1|quoc lo 1)(?![0-9a-z])/.test(P(t));
+  const kms=t=>{const o=[];for(const m of String(t||"").matchAll(/km\s*(\d{1,4})(?:\s*\+\s*(\d{1,4}))?/gi)){const k=+m[1]+(m[2]?+m[2]/(m[2].length>3?10000:1000):0);if(k>=Q.KM0-.5&&k<=Q.KM1+.5)o.push(Math.min(Q.KM1,Math.max(Q.KM0,k)));}return o;};
+  const seg=(a,b)=>{const p=[],x=Q.KM2S(Math.min(a,b)),y=Q.KM2S(Math.max(a,b));for(let s=x;s<y;s+=.1)p.push(Q.atS(s));p.push(Q.atS(y));return p;};
+  const NC={"Cao":"#dc2626","Trung bình":"#f59e0b","Thấp":"#16a34a"}, TT=t=>t==="Đã khắc phục"?"#16a34a":"#dc2626";
+  const line=(k,v)=>v!=null&&String(v).trim()?`<br><b>${k}:</b> ${esc(v)}`:"";
+  el.innerHTML=`<div class="card"><div style="display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-bottom:8px">
+    <span><b style="color:#dc2626">━</b> Đoạn nguy cơ cao</span><span><b style="color:#f59e0b">━</b> Trung bình</span><span><b style="color:#16a34a">━</b> Thấp</span>
+    <span>⬤ Điểm đen</span><span><b style="color:#dc2626">●</b> Kiến nghị chưa khắc phục</span><span><b style="color:#16a34a">●</b> Đã khắc phục</span><span><b style="color:#2563eb">■</b> Biên bản khảo sát</span></div>
+    <div id="qm" style="height:min(66vh,640px);border-radius:12px;border:1px solid #dfe5ec"></div><p class="hint" id="qmh" style="margin-top:8px"></p></div>`;
+  const map=LL.map(el.querySelector("#qm"),{zoomSnap:.25,minZoom:7});
+  const base=LL.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map); map.attributionControl.setPrefix(false);
+  for(const w of Q.wards)LL.polygon(w.polys,{color:"#14532d",weight:1,opacity:.5,fillOpacity:.03}).bindTooltip(esc(w.type+" "+w.name),{sticky:true}).addTo(map);
+  const edge=LL.polyline(Q.border,{color:"#14532d",weight:3,interactive:false}).addTo(map);
+  LL.polyline(Q.main,{color:"#fff",weight:6,interactive:false}).addTo(map); for(const t of Q.tunnels)LL.polyline(t.line,{color:"#c2410c",weight:3,dashArray:"6 5",interactive:false}).addTo(map); LL.polyline(Q.main,{color:"#c2410c",weight:3,interactive:false}).addTo(map);
+  const gT=LL.layerGroup().addTo(map), gD=LL.layerGroup().addTo(map), gK=LL.layerGroup().addTo(map), gS=LL.layerGroup().addTo(map), miss=[]; let n=0;
+  const wc=w=>LL.polygon(w.polys).getBounds().getCenter(), jit=(p,i)=>[p.lat+((i*37)%11-5)*.0018,p.lng+((i*53)%11-5)*.0018];
+  (DB.m.tuyen||[]).forEach((x,i)=>{ const c=NC[x.nguyCo]||"#64748b", pop=`<b>${esc(x.tuyen||"Đoạn tuyến")}</b>${line("Địa bàn",x.diaBan)}${x.kmTu!=null&&x.kmTu!==""?`<br><b>Lý trình:</b> Km${esc(x.kmTu)} – Km${esc(x.kmDen??"")}`:""}${line("Mức nguy cơ",x.nguyCo)}${line("Điểm đen",x.diemDen)}${line("Đề xuất",x.deXuat)}`;
+    const a=Number(x.kmTu),b=Number(x.kmDen);
+    if(isQL1(x.tuyen)&&x.kmTu!==""&&x.kmTu!=null&&a>=Q.KM0-.5&&a<=Q.KM1+.5){ LL.polyline(seg(Math.max(Q.KM0,a),Math.min(Q.KM1,Number.isFinite(b)&&b>=a?b:a+.05)),{color:c,weight:9,opacity:.85}).bindPopup(pop).addTo(gT); n++;
+      kms(x.diemDen).forEach(k=>LL.circleMarker(Q.atS(Q.KM2S(k)),{radius:7,color:"#fff",weight:2,fillColor:"#111827",fillOpacity:1}).bindPopup(`<b>Điểm đen, điểm nguy cơ</b><br>Km${k.toFixed(3).replace(".","+")}<br>${esc(x.tuyen)}`).addTo(gD)); return; }
+    const w=ward(x.diaBan,"xa "+(x.diaBan||""),x.tuyen); if(w){ LL.polygon(w.polys,{color:c,weight:3,dashArray:"5 4",fillColor:c,fillOpacity:.12}).bindPopup(pop).addTo(gT); n++; } else miss.push("Đoạn tuyến: "+(x.tuyen||"(chưa có tên)")); });
+  (DB.m.kiennghi||[]).forEach((x,i)=>{ const pop=`<b>Kiến nghị ${esc(x.tt_so??"")}</b>${line("Tuyến",x.tuyen)}${line("Vị trí",x.viTri)}${line("Nội dung",x.noiDung)}${line("Cơ quan",x.coQuan)}${line("Tình trạng",x.tt)}`, c=TT(x.tt), k=isQL1(x.tuyen)||isQL1(x.viTri)?kms(x.viTri):[];
+    let p=null; if(k.length){ p=Q.atS(Q.KM2S(k[0])); if(k[1]&&k[1]!==k[0])LL.polyline(seg(k[0],k[1]),{color:c,weight:5,opacity:.8}).bindPopup(pop).addTo(gK); }
+    else { const w=ward(x.viTri,x.tuyen); if(w)p=jit(wc(w),i); }
+    if(p){ LL.circleMarker(p,{radius:7,color:"#fff",weight:2,fillColor:c,fillOpacity:1}).bindPopup(pop).addTo(gK); n++; } else miss.push("Kiến nghị: "+(x.viTri||x.tuyen||"")); });
+  (DB.m.khaosat||[]).forEach((x,i)=>{ const w=ward(x.xa,"xa "+(x.xa||"")); if(!w){miss.push("Khảo sát: "+(x.xa||"(chưa ghi xã)"));return;}
+    LL.marker(jit(wc(w),i+7),{icon:LL.divIcon({className:"",html:'<div style="width:14px;height:14px;background:#2563eb;border:2px solid #fff;box-shadow:0 1px 4px #0006"></div>',iconSize:[14,14],iconAnchor:[7,7]})}).bindPopup(`<b>Biên bản khảo sát</b><br>${esc(x.xa)}${x.ngay?"<br>Ngày "+esc(String(x.ngay).split("-").reverse().join("/")):""}`).addTo(gS); n++; });
+  LL.control.layers({},{"Đoạn tuyến":gT,"Điểm đen":gD,"Kiến nghị":gK,"Khảo sát":gS,"Nền đường sá":base},{collapsed:false,position:"topright"}).addTo(map);
+  const v=window.__qmView; if(v)map.setView(v[0],v[1]); else map.fitBounds(edge.getBounds(),{padding:[6,6]});
+  map.on("moveend",()=>{window.__qmView=[map.getCenter(),map.getZoom()];});
+  el.querySelector("#qmh").innerHTML=`Đã đặt ${n} mục lên bản đồ.`+(miss.length?` <b>${miss.length} mục chưa xác định được vị trí</b>: với Quốc lộ 1 hãy ghi lý trình dạng “Km1290+500”; nơi khác hãy ghi “xã …” hoặc “phường …”.<details style="margin-top:4px"><summary>Xem danh sách</summary>${miss.map(m=>esc(m)).join("<br>")}</details>`:"");
+}
+function qBody(){ if(!qFrame)return qMount(); qPush(false); }
+async function qPage(m){
+  m.innerHTML=`<div class="top"><h2>Công tác</h2>${isAdmin(me)?'<div class="row"><button id="qCb">Cập nhật CBCS từ file</button><button id="qUp">Cài hoặc cập nhật phần mềm</button><input type="file" id="qFile" accept=".html,.htm,text/html" hidden><input type="file" id="qCbFile" accept=".html,.htm,text/html" hidden></div>':""}</div><div id="qBox"><p class="empty">Đang tải…</p></div>`;
+  if(isAdmin(me)){ $("#qCb").onclick=()=>{ if(!loaded.ct||!data.ct.length)return toast("Hãy mở mục Công tác cho đến khi tải xong dữ liệu."); $("#qCbFile").click(); };
+    $("#qCbFile").onchange=async e=>{ const f=e.target.files[0]; e.target.value=""; if(f)qImportCB(f).catch(x=>toast(viErr(x))); };
+    $("#qUp").onclick=()=>$("#qFile").click();
+    $("#qFile").onchange=async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f)return;
+      try{ const h=await f.text(); if(!h.includes(Q_KEY))fail("File này không phải phần mềm Quản lý công tác.");
+        if(new Blob([h]).size>9000000)fail("File quá lớn (tối đa khoảng 9 MB).");
+        toast("Đang cài phần mềm…"); await be.setApp("qlct",h,f.name); qSrc=h; toast("Đã cài phần mềm Quản lý công tác"); if(tab==="qlct")page(); }
+      catch(x){ toast(viErr(x)); } }; }
+  if(!can(me,"xem")){ $("#qBox").innerHTML='<p class="empty">Bạn chưa được cấp quyền xem dữ liệu.</p>'; return; }
+  if(!ctOn){ ctOn=true; subs.push(be.watch("ct",r=>{data.ct=r;loaded.ct=true;if(me)body();})); }
+  if(!qSrc){ try{ qSrc=(await be.getApp("qlct"))?.html||null; }catch(x){ if(tab==="qlct"&&$("#qBox"))$("#qBox").innerHTML=`<p class="empty">${esc(viErr(x))}</p>`; return; } }
+  if(tab!=="qlct"||!$("#qBox"))return;
+  if(!qSrc){ $("#qBox").innerHTML=`<p class="empty">${isAdmin(me)?"Chưa cài phần mềm. Bấm “Cài hoặc cập nhật phần mềm” rồi chọn file PhanMem_QuanLyCongTac.html.":"Admin chưa cài phần mềm Quản lý công tác."}</p>`; return; }
+  qMount();
+}
+
 /* ----- Kết nối Firebase không cần sửa code ----- */
 function parseCfg(t){ const o={}; for(const m of t.matchAll(/["']?(apiKey|authDomain|projectId|appId|storageBucket|messagingSenderId)["']?\s*:\s*["']([^"']+)["']/g))o[m[1]]=m[2].trim();
   if(!o.apiKey||!o.projectId||!o.appId)fail("Chưa đọc được cấu hình. Hãy chép cả đoạn có apiKey, projectId và appId.");
@@ -984,12 +1181,12 @@ function setupView(){
   wire(app.querySelector("form"),async d=>{const u=d.u.trim().toLowerCase();checkUser(u);checkPass(d.p);if(d.p!==d.p2)fail("Hai mật khẩu chưa khớp.");await be.setup(u,d.n.trim(),d.p);});
 }
 function shell(){
-  const tabs={data:"Dữ liệu",map:"Bản đồ",...(isAdmin(me)?{users:"Tài khoản",units:"Tổ, đơn vị",logs:"Nhật ký"}:{}),me:"Của tôi"};
-  const PAL=[["#16a34a","#065f46"],["#2563eb","#1e3a8a"],["#9333ea","#581c87"],["#ea580c","#9a3412"],["#e11d48","#881337"],["#0d9488","#134e4a"]], keys=["data","map","users","units","logs","me"];
+  const tabs={data:"Dữ liệu",bcn:"Báo cáo ngày",qlct:"Công tác",map:"Bản đồ",...(isAdmin(me)?{users:"Tài khoản",units:"Tổ, đơn vị",logs:"Nhật ký"}:{}),me:"Của tôi"};
+  const PAL=[["#16a34a","#065f46"],["#2563eb","#1e3a8a"],["#9333ea","#581c87"],["#ea580c","#9a3412"],["#e11d48","#881337"],["#0d9488","#134e4a"],["#ca8a04","#713f12"],["#0891b2","#164e63"]], keys=["data","map","users","units","logs","me","bcn","qlct"];
   const col=k=>PAL[keys.indexOf(k)], btn=k=>tabs[k]?`<button data-tab="${k}" style="--c:${col(k)[0]};--c2:${col(k)[1]}" ${k===tab?'aria-current="page"':""}>${tabs[k]}</button>`:"";
   document.documentElement.style.setProperty("--ac",col(tab)[0]); document.documentElement.style.setProperty("--ac2",col(tab)[1]);
   app.innerHTML=`<aside class="side" id="side"><div class="brand"><b>${esc(APP_NAME)}</b></div><div class="ubox"><b>${esc(me.name)}</b><span>${ROLES[me.role]}</span><button id="out">Đăng xuất</button></div>
-  <nav aria-label="Menu chính"><div class="navg">NGHIỆP VỤ</div>${btn("data")}${btn("map")}${isAdmin(me)?`<div class="navg">QUẢN TRỊ</div>${btn("users")}${btn("units")}${btn("logs")}`:""}<div class="navg">CÁ NHÂN</div>${btn("me")}</nav><div class="csgt"><i class="csgtImg" role="img" aria-label="Logo CSGT"></i></div></aside>
+  <nav aria-label="Menu chính"><div class="navg">NGHIỆP VỤ</div>${btn("data")}${btn("bcn")}${btn("qlct")}${btn("map")}${isAdmin(me)?`<div class="navg">QUẢN TRỊ</div>${btn("users")}${btn("units")}${btn("logs")}`:""}<div class="navg">CÁ NHÂN</div>${btn("me")}</nav><div class="csgt"><i class="csgtImg" role="img" aria-label="Logo CSGT"></i></div></aside>
   <button id="shade" aria-label="Đóng menu" hidden></button>${demoBar}<div class="lay"><main></main></div>`;
   const menu=o=>{$("#side").classList.toggle("open",o);$("#shade").hidden=!o;$("#menu")?.setAttribute("aria-expanded",o);};
   $("#shade").onclick=()=>menu(false); $("#side").onkeydown=e=>{if(e.key==="Escape"){menu(false);$("#menu")?.focus();}};
@@ -1001,7 +1198,9 @@ function shell(){
 }
 const main=()=>app.querySelector("main");
 function page(){
-  const m=main(); killMap();
+  const m=main(); killMap(); bcnFrame=null; qFrame=null; m.classList.toggle("wide",tab==="bcn"||tab==="qlct");
+  if(tab==="bcn")return bcnPage(m);
+  if(tab==="qlct")return qPage(m);
   if(tab==="map")return mapPage(m);
   if(tab==="data"){
     m.innerHTML=`<div class="top"><h2>Dữ liệu</h2><div class="row">${can(me,"xuat")&&can(me,"xem")?'<button id="exp">Xuất file</button>':""}${can(me,"them")?'<button class="pri" id="add">Thêm mới</button>':""}</div></div>
@@ -1025,6 +1224,8 @@ Phạm vi: ${SCOPES[isAdmin(me)?"all":me.scope]}</p><div class="row"><button id=
 }
 const filtered=()=>{const q=flt.q.trim().toLowerCase();return data.records.filter(r=>(!flt.st||r.status===flt.st)&&(!q||[r.title,r.note,r.ownerName,unitName(r.unitId),wardName(r.ward)].join(" ").toLowerCase().includes(q))).sort((a,b)=>b.updatedAt-a.updatedAt);};
 function body(){
+  if(tab==="bcn")return bcnBody();
+  if(tab==="qlct")return qBody();
   if(tab==="map")return drawMap();
   if($("#myunit"))$("#myunit").textContent=unitName(me.unitId);
   const l=$("#list"); if(!l)return; const key=tab==="data"?"records":tab;
