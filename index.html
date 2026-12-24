@@ -1201,7 +1201,7 @@ async function qPage(m){
 
 /* ----- ĐTCB tuyến, địa bàn: khảo sát, kiến nghị, vị trí; ảnh thực tế lưu nén trên Firestore ----- */
 const DTK={ks:"Khảo sát",kn:"Kiến nghị",vt:"Vị trí"}, DT_TT=["Chưa khắc phục","Đang khắc phục","Đã khắc phục"];
-const DT_LOAI=["Nút giao","Cầu/hầm","Điểm mở quay đầu","Giao cắt với ĐS","Đường nhánh","Bến xe/bãi đỗ","Cửa hàng xăng dầu","Trạm dừng chân","Trạm sạc điện","Trạm thu phí","Ùn tắc","Bất cập TCGT","Xung đột","Điểm mù","Điểm TNGT","Ngập lụt"];
+const DT_LOAI=["Nút giao","Cầu/hầm","Điểm mở quay đầu","Giao cắt với ĐS","Đường nhánh","Bến xe/bãi đỗ","Ùn tắc","Bất cập TCGT","Xung đột","Điểm mù","Điểm TNGT","Ngập lụt"];
 const DT_PL={"Ùn tắc":"utgt","Bất cập TCGT":"tcgt","Xung đột":"xd","Điểm mù":"ck","Điểm TNGT":"tngt","Ngập lụt":"nl"};
 let dtLoai="";
 const DT_F=["kind","ten","tuyen","lyTrinh","ward","lat","lng","ngay","loai","noiDung","deXuat","nguoi","coQuan","tt"];
@@ -2173,7 +2173,7 @@ async function m3Open(){
     /* điểm đã ghim trong mục Dữ liệu */
     data.records.forEach(r=>{ if(r.lat==null)return; const el=document.createElement("div"); el.className="pin3";
       new ml.Marker({element:el}).setLngLat([r.lng,r.lat]).setPopup(new ml.Popup({offset:10}).setHTML(`<b>${esc(r.title)}</b><br>${esc(r.status||"")}<br>${esc([wardName(r.ward),onQL1(r.lat,r.lng)].filter(Boolean).join(" · "))}`)).addTo(m3); });
-    const zc=()=>box.classList.toggle("far",m3.getZoom()<10.6); m3.on("zoom",zc); zc(); poiLayer3D(m3);
+    const zc=()=>box.classList.toggle("far",m3.getZoom()<10.6); m3.on("zoom",zc); zc();
     m3Fit(false);
   });
   m3.on("click",e=>{ if(m3Fly)return; const {lat,lng}=e.lngLat, w=wardAt(lat,lng), q=onQL1(lat,lng);
@@ -2222,14 +2222,14 @@ function killSim(){ simStop(); if(sim){ try{sim.remove();}catch{} sim=null; } }
 const SIM_V=80; /* km/h hiển thị trên đồng hồ */
 function simPOI(){
   /* các điểm sắp tới trên tuyến: hầm, mốc Km tròn chục, vị trí ĐTCB và dữ liệu đã ghim gần QL1 */
-  const P=poiAll().map(p=>({s:p.s,t:`${POI_T[p.k][0]}: ${poiName(p)}${p.side?" (bên "+p.side+")":""}`,k:p.k,pk:p.k,lat:p.lat,lng:p.lng}));
-  data.dt.filter(x=>x.kind==="vt"&&x.lat!=null&&!DT2POI[x.loai]&&x.loai!=="Cầu/hầm").forEach(x=>{const a=along(x.lat,x.lng); if(a.d<.4)P.push({s:a.s,t:`${x.loai||"Vị trí"}: ${x.ten}`,k:"dt",lat:x.lat,lng:x.lng});});
+  const P=[]; QL1.tunnels.forEach(t=>P.push({s:along(...t.line[0]).s,t:t.name,k:"tn"}));
+  data.dt.filter(x=>x.kind==="vt"&&x.lat!=null).forEach(x=>{const a=along(x.lat,x.lng); if(a.d<.4)P.push({s:a.s,t:`${x.loai||"Vị trí"}: ${x.ten}`,k:"dt",lat:x.lat,lng:x.lng});});
   data.records.filter(r=>r.lat!=null).forEach(r=>{const a=along(r.lat,r.lng); if(a.d<.4)P.push({s:a.s,t:r.title,k:"rec",lat:r.lat,lng:r.lng});});
   return P.sort((a,b)=>a.s-b.s);
 }
 function simPage(m){
   const L=cumKm.at(-1);
-  m.innerHTML=`<style>${M3_CSS}${POI_CSS}
+  m.innerHTML=`<style>${M3_CSS}
   #simv{height:min(64dvh,660px);border-radius:14px;overflow:hidden;position:relative;background:#cfdcd4}
   .hud{position:absolute;z-index:3;pointer-events:none;color:#fff;font-family:system-ui,sans-serif}
   .hud.tl{left:10px;top:10px;background:rgba(15,23,42,.78);border-radius:12px;padding:8px 12px;min-width:170px}
@@ -2256,7 +2256,7 @@ function simPage(m){
     <button id="simSV">Ảnh đường phố thực tế tại đây</button></div>
   <p class="mut" style="margin-top:6px">Hình nền là ảnh vệ tinh và địa hình thật. Kéo thanh trượt để tới vị trí bất kỳ; bấm “Ảnh đường phố thực tế” để xem ảnh chụp ngoài đường (Google Street View) đúng chỗ đang dừng. Vị trí ĐTCB và dữ liệu gần QL1 hiện trên đường đi.</p>
   <div id="svBox"></div>`;
-  poiLoad().catch(()=>{}).finally(()=>{ if(tab==="sim"&&$("#simv"))simOpen(); });
+  simOpen();
 }
 async function simOpen(){
   const box=$("#simv"); box.innerHTML=`<p class="empty" style="padding-top:20%">Đang tải mô phỏng…</p>`;
@@ -2269,7 +2269,7 @@ async function simOpen(){
   const car=document.createElement("div"); car.className="car3"; car.textContent="▲"; sim._car=new ml.Marker({element:car,rotationAlignment:"map"}).setLngLat([atS(simS)[1],atS(simS)[0]]).addTo(sim);
   sim.on("load",()=>{ sim.setTerrain({source:"dem",exaggeration:1.3}); sim.setPaintProperty("road","line-opacity",.55); sim.setPaintProperty("road-c","line-opacity",.35);
     try{ sim.setSky&&sim.setSky({"sky-color":"#8fc3ee","horizon-color":"#eaf2f9","fog-color":"#eaf2f9","sky-horizon-blend":.6,"horizon-fog-blend":.7,"fog-ground-blend":.25}); }catch{}
-    sim._poi=simPOI(); sim._poi.forEach(p=>{ if(p.k==="tn")return; const el=document.createElement("div"); if(p.pk){el.innerHTML=poiIcon(p.pk);el.title=p.t;} else {el.className="poi3"+(p.k==="rec"?" rec":""); el.textContent=p.t;} const q=p.lat!=null?[p.lng,p.lat]:(a=>[a[1],a[0]])(atS(p.s)); new ml.Marker({element:el,anchor:"bottom"}).setLngLat(q).addTo(sim); });
+    sim._poi=simPOI(); sim._poi.forEach(p=>{ if(p.k==="tn")return; const el=document.createElement("div"); el.className="poi3"+(p.k==="rec"?" rec":""); el.textContent=p.t; const q=p.lat!=null?[p.lng,p.lat]:(a=>[a[1],a[0]])(atS(p.s)); new ml.Marker({element:el,anchor:"bottom"}).setLngLat(q).addTo(sim); });
     simDraw(true); });
   $("#simBar").oninput=e=>{ simS=+e.target.value; simDraw(true); };
   $("#simGo").onclick=()=>simRun?simStop():simStart();
@@ -2314,103 +2314,6 @@ function simStreet(){
   $("#svBox").scrollIntoView({behavior:"smooth",block:"start"});
 }
 
-/* ----- Các điểm trên tuyến QL1: lấy từ OpenStreetMap (Overpass) + vị trí ĐTCB do Trạm nhập ----- */
-const POI_T={mo:["Điểm mở, quay đầu","#7c3aed","↺"],ng:["Nút giao","#2563eb","✚"],cau:["Cầu","#0891b2","⌒"],ham:["Hầm","#ea580c","◗"],ds:["Giao cắt đường sắt","#334155","╪"],
-  bx:["Bến xe, bãi đỗ","#16a34a","🚌"],xd:["Cửa hàng xăng dầu","#dc2626","⛽"],td:["Trạm dừng chân","#ca8a04","☕"],sac:["Trạm sạc điện","#059669","⚡"],tp:["Trạm thu phí","#475569","▣"],dd:["Đèn tín hiệu","#9333ea","🚦"]};
-let poiOn=new Set(Object.keys(POI_T)), poiOSM=null, poiBusy=null;
-const POI_KEY="poiQL1v1", POI_BB="12.80,109.12,13.72,109.45";
-const POI_Q=`[out:json][timeout:90];
-(nwr["amenity"="fuel"](${POI_BB});nwr["amenity"="charging_station"](${POI_BB});nwr["highway"~"^(rest_area|services)$"](${POI_BB});
- nwr["amenity"="bus_station"](${POI_BB});nwr["public_transport"="station"]["bus"="yes"](${POI_BB});nwr["barrier"="toll_booth"](${POI_BB});)->.p;
-.p out center tags;
-way["highway"~"^(trunk|motorway)$"](${POI_BB})->.ql;
-way.ql["bridge"]->.br; .br out center tags;
-way.ql["tunnel"]->.tn; .tn out center tags;
-node(w.ql)->.qn;
-node.qn["highway"="traffic_signals"]; out;
-node.qn["railway"="level_crossing"]; out;
-way(bn.qn)["highway"~"^(primary|secondary|tertiary|trunk_link|primary_link|secondary_link|tertiary_link|unclassified)$"]->.x;
-node(w.x)->.xn; node.qn.xn; out;
-.x out body;`;
-const POI_EP=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
-function poiLoad(force){
-  if(!force&&poiOSM)return Promise.resolve(poiOSM);
-  if(!force){ try{ const c=JSON.parse(localStorage.getItem(POI_KEY)||"null"); if(c&&Array.isArray(c.p)){ poiOSM=c; return Promise.resolve(c); } }catch{} }
-  return poiBusy||(poiBusy=(async()=>{ let err;
-    for(const u of POI_EP){ try{
-      const r=await fetch(u,{method:"POST",body:"data="+encodeURIComponent(POI_Q),headers:{"Content-Type":"application/x-www-form-urlencoded"}});
-      if(!r.ok)throw new Error("HTTP "+r.status); const j=await r.json(); const p=poiParse(j.elements||[]);
-      poiOSM={t:Date.now(),p}; try{localStorage.setItem(POI_KEY,JSON.stringify(poiOSM));}catch{} return poiOSM; }catch(e){err=e;} }
-    throw err||new Error("load"); })().finally(()=>{poiBusy=null;}));
-}
-/* chuyển dữ liệu OSM thành các điểm trong hành lang 350 m quanh QL1 */
-function poiParse(E){
-  const ways=E.filter(e=>e.type==="way"&&Array.isArray(e.nodes)), inX=new Map();
-  ways.forEach(w=>w.nodes.forEach(n=>{ const L=inX.get(n)||[]; const nm=w.tags?.name||w.tags?.ref||""; if(nm&&!L.includes(nm))L.push(nm); inX.set(n,L); }));
-  const out=[];
-  for(const e of E){ if(e.type==="way"&&Array.isArray(e.nodes))continue;
-    const lat=e.lat??e.center?.lat, lng=e.lon??e.center?.lon, t=e.tags||{}; if(lat==null)continue;
-    let k=""; if(t.amenity==="fuel")k="xd"; else if(t.amenity==="charging_station")k="sac"; else if(t.highway==="rest_area"||t.highway==="services")k="td";
-    else if(t.amenity==="bus_station"||t.public_transport==="station")k="bx"; else if(t.barrier==="toll_booth")k="tp";
-    else if(e.type==="way"&&t.tunnel)k="ham"; else if(e.type==="way"&&t.bridge)k="cau";
-    else if(t.railway==="level_crossing")k="ds"; else if(e.type==="node"&&inX.has(e.id))k="ng"; else if(t.highway==="traffic_signals")k="dd";
-    if(!k)continue;
-    let ten=t.name||t["name:vi"]||"";
-    if(k==="xd"&&!ten)ten=t.brand||t.operator||""; if(k==="sac"&&!ten)ten=t.operator||t.brand||"";
-    if(k==="ng"){ const L=inX.get(e.id)||[]; ten=L.length?"Giao với "+L.join(", "):""; if(t.highway==="traffic_signals")ten+=(ten?" · ":"")+"có đèn tín hiệu"; }
-    out.push({k,ten,lat:+lat.toFixed(6),lng:+lng.toFixed(6),src:"osm",br:t.brand||""});
-  }
-  return out;
-}
-/* toàn bộ điểm (OSM + ĐTCB + hầm có sẵn), lọc theo hành lang, gộp điểm trùng, sắp theo lý trình */
-const DT2POI={"Nút giao":"ng","Điểm mở quay đầu":"mo","Giao cắt với ĐS":"ds","Bến xe/bãi đỗ":"bx","Cửa hàng xăng dầu":"xd","Trạm dừng chân":"td","Trạm sạc điện":"sac","Trạm thu phí":"tp","Đèn tín hiệu":"dd"};
-function poiAll(){
-  const A=[...(poiOSM?.p||[])];
-  QL1.tunnels.forEach(t=>{const p=t.line[Math.floor(t.line.length/2)];A.push({k:"ham",ten:t.name,lat:p[0],lng:p[1],src:"app"});});
-  data.dt.filter(x=>x.kind==="vt"&&x.lat!=null).forEach(x=>{ let k=DT2POI[x.loai]; if(x.loai==="Cầu/hầm")k=/hầm/i.test(x.ten)?"ham":"cau"; if(k)A.push({k,ten:x.ten,lat:x.lat,lng:x.lng,src:"dt",id:x.id}); });
-  const R=[];
-  for(const p of A){ const n=nearLine(QL1.main,p.lat,p.lng), tn=QL1.tunnels.some(t=>nearLine(t.line,p.lat,p.lng).d<.35); if(n.d>.35&&!tn)continue;
-    const s=cumKm[n.i-1]+n.t*(cumKm[n.i]-cumKm[n.i-1]), a=QL1.main[n.i-1], b=QL1.main[n.i];
-    const cr=((b[1]-a[1])*KX)*((p.lat-a[0])*KY)-((b[0]-a[0])*KY)*((p.lng-a[1])*KX);
-    R.push({...p,s,km:S2KM(s),side:n.d<.03?"":cr>0?"trái":"phải",ward:wardAt(p.lat,p.lng)}); }
-  R.sort((a,b)=>a.k.localeCompare(b.k)||a.s-b.s);
-  const M=[]; for(const p of R){ const q=M.findLast(q=>q.k===p.k&&Math.abs(q.s-p.s)<(["cau","ham","ng","dd","ds"].includes(p.k)?.15:.05));
-    if(q&&(!q.ten||!p.ten||q.ten===p.ten||["cau","ng","dd"].includes(p.k))){ if(p.src==="dt"){Object.assign(q,{ten:p.ten||q.ten,src:"dt",id:p.id});} else if(!q.ten)q.ten=p.ten; continue; } M.push({...p}); }
-  return M.sort((a,b)=>a.s-b.s);
-}
-const poiName=p=>p.ten||POI_T[p.k][0]+" (chưa có tên)";
-const poiPop=p=>`<b>${esc(poiName(p))}</b><br>${esc(POI_T[p.k][0])} · ${esc(kmTxt(p.km))}${p.side?` · bên ${p.side} (hướng Bắc → Nam)`:""}<br>${esc(p.ward?wardName(p.ward):"")}<br><a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}" target="_blank" rel="noopener">Xem trên Google Maps ↗</a><br><span style="color:#666;font-size:12px">Nguồn: ${p.src==="dt"?"ĐTCB của Trạm":p.src==="app"?"phần mềm":"OpenStreetMap"}</span>`;
-const poiIcon=k=>`<span class="poi" style="--pc:${POI_T[k][1]}">${POI_T[k][2]}</span>`;
-const POI_CSS=`.poi{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--pc);color:#fff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);font-size:13px;line-height:1}
-.poiF{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.poiF label{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px;margin:0;font-size:14px;cursor:pointer;background:var(--card,#fff)}
-.poiF input{width:16px;height:16px}.poiF .poi{width:22px;height:22px;font-size:12px}
-.poiT{border-collapse:collapse;width:100%;font-size:14px}.poiT th,.poiT td{border:1px solid var(--line);padding:6px 8px;text-align:center}.poiT th{background:#d9e1f2;color:#111}.poiT td:nth-child(3){text-align:left}.poiT tr{cursor:pointer}`;
-function poiFilters(){ const all=poiAll(), n={}; all.forEach(p=>n[p.k]=(n[p.k]||0)+1);
-  return `<div class="poiF" id="poiF">${Object.entries(POI_T).map(([k,[t]])=>`<label><input type="checkbox" data-pk="${k}" ${poiOn.has(k)?"checked":""}>${poiIcon(k)}${t} (${n[k]||0})</label>`).join("")}</div>`; }
-function poiWire(redraw){ $("#poiF")?.querySelectorAll("[data-pk]").forEach(c=>c.onchange=()=>{ c.checked?poiOn.add(c.dataset.pk):poiOn.delete(c.dataset.pk); redraw(); }); }
-/* lớp điểm trên bản đồ 2D */
-function poiLayer2D(){
-  if(!mp)return; if(mp.poi)mp.poi.clearLayers(); else mp.poi=L.layerGroup().addTo(mp.map);
-  poiAll().filter(p=>poiOn.has(p.k)).forEach(p=>L.marker([p.lat,p.lng],{icon:L.divIcon({className:"",html:poiIcon(p.k),iconSize:[24,24],iconAnchor:[12,12]}),title:poiName(p)}).bindPopup(poiPop(p)).addTo(mp.poi));
-}
-/* lớp điểm trên bản đồ 3D */
-function poiLayer3D(map){
-  if(!map||!window.maplibregl)return; (map._poiM||[]).forEach(m=>m.remove()); map._poiM=[];
-  poiAll().filter(p=>poiOn.has(p.k)).forEach(p=>{ const el=document.createElement("div"); el.innerHTML=poiIcon(p.k); el.title=poiName(p);
-    map._poiM.push(new maplibregl.Marker({element:el}).setLngLat([p.lng,p.lat]).setPopup(new maplibregl.Popup({offset:14}).setHTML(poiPop(p))).addTo(map)); });
-}
-/* bảng danh sách điểm theo lý trình */
-function poiTable(box,onPick){
-  const L=poiAll().filter(p=>poiOn.has(p.k)), t=poiOSM?.t?new Date(poiOSM.t):null;
-  box.innerHTML=`<div class="item"><div class="head"><h3>Các điểm trên tuyến QL1 (${L.length})</h3><button id="poiR" type="button">Cập nhật dữ liệu</button></div>
-  <p class="mut">${poiOSM?`Lấy từ OpenStreetMap lúc ${t.toLocaleString("vi-VN")}, cộng thêm vị trí ĐTCB của Trạm.`:poiBusy?"Đang tải dữ liệu từ OpenStreetMap…":"Chưa tải được dữ liệu OpenStreetMap; đang hiện vị trí ĐTCB của Trạm."} Điểm còn thiếu (nhất là điểm mở, quay đầu) hãy thêm ở mục ĐTCB → Vị trí, tọa độ với loại tương ứng.</p>
-  ${L.length?`<div style="overflow:auto;max-height:420px;margin-top:8px"><table class="poiT"><thead><tr><th>Lý trình</th><th>Loại</th><th>Tên</th><th>Bên đường</th><th>Xã, phường</th></tr></thead><tbody>${L.map((p,i)=>`<tr data-pi="${i}"><td>${esc(kmTxt(p.km))}</td><td>${poiIcon(p.k)}</td><td>${esc(poiName(p))}</td><td>${esc(p.side||"Trên tuyến")}</td><td>${esc(p.ward?wardName(p.ward):"")}</td></tr>`).join("")}</tbody></table></div>`:""}
-  <p class="mut" style="margin-top:6px">Bên đường tính theo hướng đi Bắc → Nam (từ Cù Mông về Đèo Cả). Dữ liệu bản đồ © OpenStreetMap.</p></div>`;
-  box.querySelectorAll("[data-pi]").forEach(tr=>tr.onclick=()=>onPick(L[tr.dataset.pi]));
-  $("#poiR").onclick=()=>{ toast("Đang tải dữ liệu từ OpenStreetMap…"); poiLoad(true).then(()=>{toast("Đã cập nhật các điểm trên tuyến.");poiRefresh();}).catch(()=>toast("Không tải được dữ liệu OpenStreetMap. Hãy thử lại sau.")); };
-}
-let poiRefresh=()=>{};
-
 let mp=null, focusRec=null, selWard="", baseOn=true, roadOn=true, roadSel=false, lastView=null;
 function killMap(){ killM3(); killSim(); if(mp){lastView=[mp.map.getCenter(),mp.map.getZoom()];mp.map.remove();mp=null;} }
 function makeMap(id){
@@ -2430,22 +2333,16 @@ function locate(cb){ if(!navigator.geolocation)return toast("Máy này không h�
 function mapPage(m){
   const seg=`<div class="mseg" role="group" aria-label="Kiểu bản đồ"><button data-mm="2d" aria-pressed="${mapMode==="2d"}">Bản đồ 2D</button><button data-mm="3d" aria-pressed="${mapMode==="3d"}">3D Quốc lộ 1</button></div>`;
   if(mapMode==="3d"){
-    m.innerHTML=`<style>${M3_CSS}${POI_CSS}</style><div class="top"><h2>Bản đồ 3D Quốc lộ 1</h2><span class="mut">Km${Math.ceil(KM0)} – Km${Math.floor(KM1)}, đèo Cù Mông đến hầm Đèo Cả</span></div>${seg}
-      <div style="position:relative"><div id="map3d"></div><div id="fly3i" hidden></div></div>${m3Controls()}<div id="poiFw"></div><div id="poiTb" style="margin-top:12px"></div>`;
+    m.innerHTML=`<style>${M3_CSS}</style><div class="top"><h2>Bản đồ 3D Quốc lộ 1</h2><span class="mut">Km${Math.ceil(KM0)} – Km${Math.floor(KM1)}, đèo Cù Mông đến hầm Đèo Cả</span></div>${seg}
+      <div style="position:relative"><div id="map3d"></div><div id="fly3i" hidden></div></div>${m3Controls()}`;
     m.querySelectorAll("[data-mm]").forEach(b=>b.onclick=()=>{mapMode=b.dataset.mm;page();});
-    poiRefresh=()=>{ if(!$("#poiFw"))return; $("#poiFw").innerHTML=poiFilters(); poiWire(poiRefresh); if(m3&&m3.loaded())poiLayer3D(m3);
-      poiTable($("#poiTb"),p=>{ if(!m3)return; m3FlyStop(); m3.flyTo({center:[p.lng,p.lat],zoom:16,pitch:60,duration:1800}); new maplibregl.Popup({offset:14}).setLngLat([p.lng,p.lat]).setHTML(poiPop(p)).addTo(m3); $("#map3d").scrollIntoView({behavior:"smooth",block:"center"}); }); };
-    poiRefresh(); poiLoad().then(poiRefresh).catch(()=>poiRefresh());
     m3Wire(); m3Open(); return;
   }
-  m.innerHTML=`<style>${M3_CSS}${POI_CSS}</style><div class="top"><h2>Bản đồ Đắk Lắk</h2><span class="mut">${GEO.wards.length} xã, phường</span></div>${seg}
+  m.innerHTML=`<style>${M3_CSS}</style><div class="top"><h2>Bản đồ Đắk Lắk</h2><span class="mut">${GEO.wards.length} xã, phường</span></div>${seg}
   <form id="find" class="row" style="flex-wrap:nowrap;margin-bottom:10px"><input id="wq" type="search" list="wl" placeholder="Tìm xã, phường hoặc Km1290" aria-label="Tìm xã, phường hoặc lý trình" autocomplete="off"><datalist id="wl">${GEO.wards.map(w=>`<option value="${esc(wardName(w.code))}">`).join("")}</datalist><button class="pri">Tìm</button></form>
-  <div id="map"></div><div class="row" style="margin-top:8px"><button id="all">Toàn tỉnh</button><button id="ql">Quốc lộ 1</button></div><div class="row" style="column-gap:20px"><label class="check"><input type="checkbox" id="road" ${roadOn?"checked":""}>Tuyến QL1</label><label class="check"><input type="checkbox" id="base" ${baseOn?"checked":""}>Nền đường sá</label></div><div id="poiFw"></div><div id="info"></div><div id="poiTb" style="margin-top:12px"></div>`;
+  <div id="map"></div><div class="row" style="margin-top:8px"><button id="all">Toàn tỉnh</button><button id="ql">Quốc lộ 1</button></div><div class="row" style="column-gap:20px"><label class="check"><input type="checkbox" id="road" ${roadOn?"checked":""}>Tuyến QL1</label><label class="check"><input type="checkbox" id="base" ${baseOn?"checked":""}>Nền đường sá</label></div><div id="info"></div>`;
   m.querySelectorAll("[data-mm]").forEach(b=>b.onclick=()=>{mapMode=b.dataset.mm;page();});
   mp=makeMap("map"); mp.pins=L.layerGroup().addTo(mp.map);
-  poiRefresh=()=>{ if(!mp||!$("#poiFw"))return; $("#poiFw").innerHTML=poiFilters(); poiWire(poiRefresh); poiLayer2D();
-    poiTable($("#poiTb"),p=>{ mp.map.setView([p.lat,p.lng],16); L.popup().setLatLng([p.lat,p.lng]).setContent(poiPop(p)).openOn(mp.map); $("#map").scrollIntoView({behavior:"smooth",block:"center"}); }); };
-  poiRefresh(); poiLoad().then(poiRefresh).catch(()=>poiRefresh());
   for(const c in mp.layers)mp.layers[c].on("click",()=>{selWard=c;roadSel=false;drawMap();});
   $("#base").onchange=e=>{baseOn=e.target.checked;baseOn?mp.tiles.addTo(mp.map):mp.tiles.remove();};
   const setRoad=v=>{roadOn=v;$("#road").checked=v;v?mp.road.addTo(mp.map):mp.road.remove();if(!v&&roadSel){roadSel=false;drawMap();}};
