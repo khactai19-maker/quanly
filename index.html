@@ -786,13 +786,14 @@ const SAVED=(()=>{try{return JSON.parse(localStorage.getItem("fbcfg")||"null");}
 const TRIAL=!FIREBASE_CONFIG.apiKey&&!!SAVED?.apiKey; // đang thử kết nối bằng cấu hình lưu trên máy này
 const CFG=TRIAL?SAVED:FIREBASE_CONFIG;
 const DEMO = !CFG.apiKey;
-const ROLES = {admin:"Admin", quanly:"Quản lý", nhanvien:"Cán bộ", chixem:"Chỉ xem"};
+const ROLES = {admin:"Admin", lanhdao:"Lãnh đạo", chihuy:"Chỉ huy", quanly:"Quản lý", nhanvien:"Cán bộ", chixem:"Chỉ xem"};
 const FUNCS = {xem:"Xem", them:"Thêm", sua:"Sửa", xoa:"Xóa", xuat:"Xuất file"};
 const SCOPES = {all:"Tất cả tổ/đơn vị", unit:"Chỉ tổ của mình", own:"Chỉ dữ liệu tự tạo"};
 const STATUS = ["Mới","Đang làm","Hoàn thành"];
 const P = s => Object.fromEntries(Object.keys(FUNCS).map(k=>[k,s.split(" ").includes(k)]));
 const PRESET = {
   admin:{perms:P("xem them sua xoa xuat"),scope:"all"}, quanly:{perms:P("xem them sua xoa xuat"),scope:"unit"},
+  lanhdao:{perms:P("xem xuat"),scope:"all"}, chihuy:{perms:P("xem them sua xuat"),scope:"all"},
   nhanvien:{perms:P("xem them sua"),scope:"own"}, chixem:{perms:P("xem"),scope:"unit"}
 };
 const USER_RE = /^[a-z0-9](?:[a-z0-9]|[._-](?=[a-z0-9])){2,29}$/;
@@ -1865,7 +1866,7 @@ const BCX_STY=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleShee
  +`<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="21">`
  /* [font, fill, border, căn ngang, xuống dòng] */
  +[[0,0,0,"center",0],[1,2,1,"center",1],[3,2,1,"center",1],[3,0,1,"center",1],[3,3,1,"center",1],[3,3,1,"center",1],[3,4,1,"center",1],[3,0,1,"center",1],[3,0,1,"center",1],
-   [4,0,1,"center",1],[6,0,1,"center",1],[6,0,1,"center",1],[4,0,1,"center",1],[5,5,1,"center",1],[6,2,1,"center",1],[6,2,1,"center",1],[5,2,1,"center",1],[5,6,1,"center",1],[6,0,0,"center",1],[6,6,0,"center",1],[4,2,1,"center",1]]
+   [4,0,1,"center",1],[6,0,1,"center",1],[6,0,1,"center",1],[4,0,1,"center",1],[5,5,1,"center",1],[6,2,1,"center",1],[6,2,1,"center",1],[5,2,1,"center",1],[5,6,1,"center",1],[6,0,0,"left",1],[6,6,0,"left",1],[4,2,1,"center",1]]
    .map(([fo,fi,b,h,w])=>`<xf numFmtId="0" fontId="${fo}" fillId="${fi}" borderId="${b}" xfId="0" applyFont="1"${fi?' applyFill="1"':""}${b?' applyBorder="1"':""} applyAlignment="1"><alignment vertical="center"${h?` horizontal="${h}"`:""}${w?' wrapText="1"':""}/></xf>`).join("")
  +`</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
 function bcxXlsx(day,grp,d50,d439){
@@ -2109,8 +2110,112 @@ function recDialog(r){
 }
 /* ----- Bản đồ ----- */
 const PIN={radius:9,color:"#fff",weight:2,fillColor:"#b3261e",fillOpacity:1};
+/* ----- Bản đồ 3D tuyến Quốc lộ 1 (MapLibre GL, tải khi mở; địa hình Terrarium, ảnh vệ tinh Esri) ----- */
+let mapMode="2d", m3=null, m3Base="sat", m3Ex=1.6, m3Fly=null;
+const ML_VER="4.7.1", ML_CDN=[`https://cdn.jsdelivr.net/npm/maplibre-gl@${ML_VER}/dist/`,`https://unpkg.com/maplibre-gl@${ML_VER}/dist/`];
+let mlLoad=null;
+function loadML(){
+  if(window.maplibregl)return Promise.resolve(window.maplibregl);
+  return mlLoad||(mlLoad=(async()=>{ let err;
+    for(const b of ML_CDN){ try{
+      if(!document.querySelector(`link[data-ml]`)){const l=document.createElement("link");l.rel="stylesheet";l.href=b+"maplibre-gl.css";l.dataset.ml="1";document.head.appendChild(l);}
+      await new Promise((ok,no)=>{const s=document.createElement("script");s.src=b+"maplibre-gl.js";s.onload=ok;s.onerror=no;document.head.appendChild(s);});
+      if(window.maplibregl)return window.maplibregl; }catch(e){err=e;} }
+    mlLoad=null; throw err||new Error("load"); })());
+}
+const m3Brg=(a,b)=>{const y=a[0]*Math.PI/180,y2=b[0]*Math.PI/180,dx=(b[1]-a[1])*Math.PI/180;return (Math.atan2(Math.sin(dx)*Math.cos(y2),Math.cos(y)*Math.sin(y2)-Math.sin(y)*Math.cos(y2)*Math.cos(dx))*180/Math.PI+360)%360;};
+const kmTxt=k=>{const i=Math.floor(k),m=Math.round((k-i)*1000);return m>=1000?`Km${i+1}`:`Km${i}+${String(m).padStart(3,"0")}`;};
+function killM3(){ m3FlyStop(); if(m3){ try{m3.remove();}catch{} m3=null; } }
+function m3Style(){
+  const ll=a=>a.map(([y,x])=>[x,y]);
+  return {version:8,
+    sources:{
+      osm:{type:"raster",tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],tileSize:256,maxzoom:19,attribution:"© OpenStreetMap"},
+      sat:{type:"raster",tiles:["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],tileSize:256,maxzoom:18,attribution:"Ảnh vệ tinh © Esri"},
+      dem:{type:"raster-dem",tiles:["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],tileSize:256,maxzoom:14,encoding:"terrarium",attribution:"Địa hình © Mapzen, AWS Terrain Tiles"},
+      hs:{type:"raster-dem",tiles:["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],tileSize:256,maxzoom:14,encoding:"terrarium"},
+      edge:{type:"geojson",data:{type:"Feature",geometry:{type:"LineString",coordinates:ll(GEO.border)}}},
+      road:{type:"geojson",data:{type:"Feature",geometry:{type:"LineString",coordinates:ll(QL1.main)}}},
+      tun:{type:"geojson",data:{type:"FeatureCollection",features:QL1.tunnels.map(t=>({type:"Feature",properties:{name:t.name},geometry:{type:"LineString",coordinates:ll(t.line)}}))}}
+    },
+    layers:[
+      {id:"bg",type:"background",paint:{"background-color":"#dfe9e2"}},
+      {id:"osm",type:"raster",source:"osm",layout:{visibility:m3Base==="osm"?"visible":"none"}},
+      {id:"sat",type:"raster",source:"sat",layout:{visibility:m3Base==="sat"?"visible":"none"}},
+      {id:"hill",type:"hillshade",source:"hs",paint:{"hillshade-exaggeration":.35,"hillshade-shadow-color":"#1c2b22"}},
+      {id:"edge",type:"line",source:"edge",paint:{"line-color":"#fde047","line-width":2.5,"line-opacity":.9}},
+      {id:"road-c",type:"line",source:"road",layout:{"line-join":"round","line-cap":"round"},paint:{"line-color":"#fff","line-width":["interpolate",["linear"],["zoom"],8,4,14,12],"line-opacity":.95}},
+      {id:"road",type:"line",source:"road",layout:{"line-join":"round","line-cap":"round"},paint:{"line-color":"#dc2626","line-width":["interpolate",["linear"],["zoom"],8,2,14,7]}},
+      {id:"tun",type:"line",source:"tun",paint:{"line-color":"#f97316","line-width":["interpolate",["linear"],["zoom"],8,2,14,6],"line-dasharray":[1.2,1]}}
+    ]};
+}
+async function m3Open(){
+  const box=$("#map3d"); if(!box)return;
+  box.innerHTML=`<p class="empty" style="padding-top:20%">Đang tải bản đồ 3D…</p>`;
+  let ml; try{ ml=await loadML(); }catch{ box.innerHTML=`<p class="empty" style="padding-top:18%">Không tải được bản đồ 3D. Hãy kiểm tra kết nối mạng rồi bấm lại “3D”.</p>`; return; }
+  if(mapMode!=="3d"||!$("#map3d"))return;
+  box.innerHTML=""; killM3();
+  const c=QL1.main[Math.floor(QL1.main.length*.45)];
+  try{
+    m3=new ml.Map({container:box,style:m3Style(),center:[c[1],c[0]],zoom:10.2,pitch:62,bearing:-18,maxPitch:80,attributionControl:{compact:true},locale:{"NavigationControl.ZoomIn":"Phóng to","NavigationControl.ZoomOut":"Thu nhỏ","NavigationControl.ResetBearing":"Xoay về hướng Bắc","FullscreenControl.Enter":"Toàn màn hình","FullscreenControl.Exit":"Thoát toàn màn hình"}});
+  }catch(e){ box.innerHTML=`<p class="empty" style="padding-top:18%">Máy hoặc trình duyệt này không hiển thị được bản đồ 3D (cần WebGL).</p>`; m3=null; return; }
+  m3.addControl(new ml.NavigationControl({visualizePitch:true}),"top-right");
+  m3.addControl(new ml.FullscreenControl(),"top-right");
+  m3.on("load",()=>{
+    m3.setTerrain({source:"dem",exaggeration:m3Ex});
+    try{ m3.setSky&&m3.setSky({"sky-color":"#9cc8f0","horizon-color":"#e8f1f8","fog-color":"#e8f1f8","sky-horizon-blend":.5,"horizon-fog-blend":.6,"fog-ground-blend":.4}); }catch{}
+    /* mốc lý trình mỗi 10 km và hai đầu tuyến */
+    const ks=[Math.ceil(KM0)]; for(let k=Math.ceil(KM0/10)*10;k<KM1;k+=10)if(k-ks.at(-1)>6)ks.push(k); if(Math.floor(KM1)-ks.at(-1)<8)ks.pop(); ks.push(Math.floor(KM1));
+    ks.forEach(k=>{ const p=atS(KM2S(k)), el=document.createElement("div"); el.className="km3"+(k%20&&k!==ks[0]&&k!==ks.at(-1)?" k10":""); el.textContent="Km"+k; new ml.Marker({element:el,anchor:"bottom"}).setLngLat([p[1],p[0]]).addTo(m3); });
+    QL1.tunnels.forEach(t=>{ const p=t.line[Math.floor(t.line.length/2)], el=document.createElement("div"); el.className="km3 tn"; el.textContent=t.name; new ml.Marker({element:el,anchor:"bottom"}).setLngLat([p[1],p[0]]).addTo(m3); });
+    /* điểm đã ghim trong mục Dữ liệu */
+    data.records.forEach(r=>{ if(r.lat==null)return; const el=document.createElement("div"); el.className="pin3";
+      new ml.Marker({element:el}).setLngLat([r.lng,r.lat]).setPopup(new ml.Popup({offset:10}).setHTML(`<b>${esc(r.title)}</b><br>${esc(r.status||"")}<br>${esc([wardName(r.ward),onQL1(r.lat,r.lng)].filter(Boolean).join(" · "))}`)).addTo(m3); });
+    const zc=()=>box.classList.toggle("far",m3.getZoom()<10.6); m3.on("zoom",zc); zc();
+    m3Fit(false);
+  });
+  m3.on("click",e=>{ if(m3Fly)return; const {lat,lng}=e.lngLat, w=wardAt(lat,lng), q=onQL1(lat,lng);
+    new ml.Popup().setLngLat(e.lngLat).setHTML(`<b>${esc(w?wardName(w):"Ngoài địa bàn")}</b>${q?`<br>${esc(q)}`:""}<br><span style="color:#666">${lat.toFixed(5)}, ${lng.toFixed(5)}</span>`).addTo(m3); });
+}
+function m3Fit(anim=true){ if(!m3)return; const b=QL1.main.reduce((B,[y,x])=>[[Math.min(B[0][0],x),Math.min(B[0][1],y)],[Math.max(B[1][0],x),Math.max(B[1][1],y)]],[[180,90],[-180,-90]]);
+  const box=m3.getContainer(), wide=box.clientWidth>box.clientHeight;
+  m3.fitBounds(b,{padding:wide?{top:30,bottom:30,left:40,right:60}:30,pitch:wide?58:50,bearing:wide?78:-12,duration:anim?1800:0}); }
+function m3FlyStop(){ if(m3Fly){ cancelAnimationFrame(m3Fly.raf); m3Fly=null; } const b=$("#fly3"); if(b)b.textContent="▶ Bay dọc tuyến"; const o=$("#fly3i"); if(o)o.hidden=true; }
+function m3FlyStart(){
+  if(!m3)return; if(m3Fly)return m3FlyStop();
+  const L=cumKm.at(-1), sp=+($("#fly3v")?.value||1.2); /* km mỗi giây */
+  let s=m3Fly?.s||0, t0=null; const o=$("#fly3i"); o.hidden=false; $("#fly3").textContent="■ Dừng";
+  let brg=m3.getBearing();
+  m3.easeTo({center:(p=>[p[1],p[0]])(atS(0)),zoom:13.6,pitch:68,bearing:m3Brg(atS(0),atS(1.2)),duration:1500});
+  const step=ts=>{ if(!m3Fly)return; if(t0==null)t0=ts; const dt=Math.min(.1,(ts-t0)/1000); t0=ts; s+=dt*(+($("#fly3v")?.value||sp));
+    if(s>=L){ m3FlyStop(); m3Fit(); return; }
+    const p=atS(s), want=m3Brg(atS(Math.max(0,s-.3)),atS(Math.min(L,s+1.5))); let d=((want-brg+540)%360)-180; brg=(brg+d*Math.min(1,dt*1.5)+360)%360;
+    m3.jumpTo({center:[p[1],p[0]],bearing:brg}); m3Fly.s=s;
+    const w=wardAt(p[0],p[1]); o.textContent=`${kmTxt(S2KM(s))} · ${w?wardName(w):""}`;
+    m3Fly.raf=requestAnimationFrame(step); };
+  m3Fly={s,raf:0}; setTimeout(()=>{ if(m3Fly)m3Fly.raf=requestAnimationFrame(step); },1500);
+}
+function m3Controls(){
+  return `<div class="row" style="margin-top:8px"><button id="fit3">Toàn tuyến</button><button class="pri" id="fly3">▶ Bay dọc tuyến</button>
+    <label style="margin:0;display:flex;align-items:center;gap:6px">Tốc độ<select id="fly3v" style="width:auto">${opts2([["0.6","Chậm"],["1.2","Vừa"],["2.5","Nhanh"]],"1.2")}</select></label></div>
+    <div class="row" style="column-gap:18px"><label style="margin:0;display:flex;align-items:center;gap:6px">Nền<select id="base3" style="width:auto">${opts2([["sat","Ảnh vệ tinh"],["osm","Bản đồ đường sá"]],m3Base)}</select></label>
+    <label style="margin:0;display:flex;align-items:center;gap:6px">Độ nổi địa hình<select id="ex3" style="width:auto">${opts2([["1","Thực tế"],["1.6","Rõ"],["2.5","Rất rõ"]],String(m3Ex))}</select></label></div>
+    <p class="mut" style="margin-top:6px">Kéo bằng chuột phải (hoặc hai ngón tay trên điện thoại) để nghiêng, xoay bản đồ. Chạm một điểm để xem xã, phường và lý trình QL1. Vạch đỏ là Quốc lộ 1, vạch cam là hầm.</p>`;
+}
+function m3Wire(){
+  $("#fit3").onclick=()=>{m3FlyStop();m3Fit();};
+  $("#fly3").onclick=m3FlyStart;
+  $("#base3").onchange=e=>{ m3Base=e.target.value; if(m3&&m3.getLayer("sat")){ m3.setLayoutProperty("sat","visibility",m3Base==="sat"?"visible":"none"); m3.setLayoutProperty("osm","visibility",m3Base==="osm"?"visible":"none"); } };
+  $("#ex3").onchange=e=>{ m3Ex=+e.target.value; if(m3&&m3.loaded())m3.setTerrain({source:"dem",exaggeration:m3Ex}); };
+}
+const M3_CSS=`#map3d{height:min(62dvh,640px);border-radius:14px;overflow:hidden;position:relative;background:#dfe9e2}#map3d .maplibregl-canvas{outline:none}
+.km3{background:#dc2626;color:#fff;font:700 12px/1.2 system-ui,sans-serif;padding:3px 6px;border-radius:6px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);white-space:nowrap}.km3.tn{background:#f97316}#map3d.far .k10{display:none}
+.pin3{width:14px;height:14px;border-radius:50%;background:#b91c1c;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);cursor:pointer}
+#fly3i{position:absolute;left:10px;bottom:28px;z-index:2;background:rgba(17,24,39,.82);color:#fff;font-weight:700;padding:6px 12px;border-radius:10px;font-size:15px;pointer-events:none}
+.mseg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}.mseg button{border:0;border-radius:0;min-width:64px}.mseg button[aria-pressed=true]{background:var(--ac);color:#fff}`;
+
 let mp=null, focusRec=null, selWard="", baseOn=true, roadOn=true, roadSel=false, lastView=null;
-function killMap(){ if(mp){lastView=[mp.map.getCenter(),mp.map.getZoom()];mp.map.remove();mp=null;} }
+function killMap(){ killM3(); if(mp){lastView=[mp.map.getCenter(),mp.map.getZoom()];mp.map.remove();mp=null;} }
 function makeMap(id){
   const map=L.map(id,{zoomSnap:.25,minZoom:7,maxZoom:18,zoomControl:false}); L.control.zoom({zoomInTitle:"Phóng to",zoomOutTitle:"Thu nhỏ"}).addTo(map); map.attributionControl.setPrefix(false);
   const tiles=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}); if(baseOn)tiles.addTo(map);
@@ -2126,9 +2231,17 @@ function makeMap(id){
 function locate(cb){ if(!navigator.geolocation)return toast("Máy này không hỗ trợ định vị."); toast("Đang lấy vị trí…");
   navigator.geolocation.getCurrentPosition(p=>cb(p.coords.latitude,p.coords.longitude),()=>toast("Không lấy được vị trí. Hãy cho phép trình duyệt dùng định vị."),{enableHighAccuracy:true,timeout:15000}); }
 function mapPage(m){
-  m.innerHTML=`<div class="top"><h2>Bản đồ Đắk Lắk</h2><span class="mut">${GEO.wards.length} xã, phường</span></div>
+  const seg=`<div class="mseg" role="group" aria-label="Kiểu bản đồ"><button data-mm="2d" aria-pressed="${mapMode==="2d"}">Bản đồ 2D</button><button data-mm="3d" aria-pressed="${mapMode==="3d"}">3D Quốc lộ 1</button></div>`;
+  if(mapMode==="3d"){
+    m.innerHTML=`<style>${M3_CSS}</style><div class="top"><h2>Bản đồ 3D Quốc lộ 1</h2><span class="mut">Km${Math.ceil(KM0)} – Km${Math.floor(KM1)}, đèo Cù Mông đến hầm Đèo Cả</span></div>${seg}
+      <div style="position:relative"><div id="map3d"></div><div id="fly3i" hidden></div></div>${m3Controls()}`;
+    m.querySelectorAll("[data-mm]").forEach(b=>b.onclick=()=>{mapMode=b.dataset.mm;page();});
+    m3Wire(); m3Open(); return;
+  }
+  m.innerHTML=`<style>${M3_CSS}</style><div class="top"><h2>Bản đồ Đắk Lắk</h2><span class="mut">${GEO.wards.length} xã, phường</span></div>${seg}
   <form id="find" class="row" style="flex-wrap:nowrap;margin-bottom:10px"><input id="wq" type="search" list="wl" placeholder="Tìm xã, phường hoặc Km1290" aria-label="Tìm xã, phường hoặc lý trình" autocomplete="off"><datalist id="wl">${GEO.wards.map(w=>`<option value="${esc(wardName(w.code))}">`).join("")}</datalist><button class="pri">Tìm</button></form>
   <div id="map"></div><div class="row" style="margin-top:8px"><button id="all">Toàn tỉnh</button><button id="ql">Quốc lộ 1</button></div><div class="row" style="column-gap:20px"><label class="check"><input type="checkbox" id="road" ${roadOn?"checked":""}>Tuyến QL1</label><label class="check"><input type="checkbox" id="base" ${baseOn?"checked":""}>Nền đường sá</label></div><div id="info"></div>`;
+  m.querySelectorAll("[data-mm]").forEach(b=>b.onclick=()=>{mapMode=b.dataset.mm;page();});
   mp=makeMap("map"); mp.pins=L.layerGroup().addTo(mp.map);
   for(const c in mp.layers)mp.layers[c].on("click",()=>{selWard=c;roadSel=false;drawMap();});
   $("#base").onchange=e=>{baseOn=e.target.checked;baseOn?mp.tiles.addTo(mp.map):mp.tiles.remove();};
