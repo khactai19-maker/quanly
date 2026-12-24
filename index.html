@@ -985,7 +985,7 @@ const demoBar=DEMO?'<div class="demo">Chế độ dùng thử: dữ liệu mất
 
 function onState(s){
   if(s.state==="out"&&!me&&!s.msg&&app.querySelector("input[name=u]")&&!app.querySelector("input[name=p2]"))return;
-  if(s.state!=="in"){ document.documentElement.style.cssText=""; bcnSrc=null; bcnFrame=null; qSrc=null; qFrame=null; ctOn=false; anhOn=false; anhFull={}; meSig=""; me=null; killMap(); focusRec=null; subs.forEach(f=>f()); subs=[];subKey="";data={users:[],units:[],records:[],reports:[],ct:[],cbcs:[],bomay:[],lich:[],dt:[],anh:[],logs:[]};loaded={};tab="data";flt={q:"",st:""}; if(dlg.open)dlg.close(); return s.state==="setup"?setupView():loginView(s.msg); }
+  if(s.state!=="in"){ document.documentElement.style.cssText=""; qSrc=null; qFrame=null; ctOn=false; anhOn=false; anhFull={}; meSig=""; me=null; killMap(); focusRec=null; subs.forEach(f=>f()); subs=[];subKey="";data={users:[],units:[],records:[],reports:[],ct:[],cbcs:[],bomay:[],lich:[],dt:[],anh:[],logs:[]};loaded={};tab="data";flt={q:"",st:""}; if(dlg.open)dlg.close(); return s.state==="setup"?setupView():loginView(s.msg); }
   const fresh=!me, sig=JSON.stringify(s.me); if(!fresh&&sig===meSig)return; meSig=sig; me=s.me;
   const key=JSON.stringify([me.uid,me.role,me.scope,me.unitId,JSON.stringify(me.mp||me.perms)]);
   if(key!==subKey){ subs.forEach(f=>f()); subKey=key; loaded={}; ctOn=false; anhOn=false;
@@ -1007,63 +1007,6 @@ function loginView(msg){
   if($("#unlink"))$("#unlink").onclick=()=>{localStorage.removeItem("fbcfg");location.reload();};
   wire(app.querySelector("form"),d=>be.login(d.u.trim().toLowerCase(),d.p));
   app.querySelectorAll("[data-demo]").forEach(b=>b.onclick=()=>be.login(b.dataset.demo,"123456").catch(()=>toast("Tài khoản mẫu này đã bị khóa, xóa hoặc đổi mật khẩu.")));
-}
-/* ----- Báo cáo ngày: phần mềm do admin cài, báo cáo lưu chung trên Firebase ----- */
-const BCN_SKEY="baocao-ngay-luu-v1"; let bcnSrc=null, bcnFrame=null, bcnShown="";
-const bcnSV=()=>{const o={};for(const r of data.reports){try{o[r.key]=JSON.parse(r.data);}catch{}}return o;};
-const bcnLS=k=>`bcn:${me?.uid}:${k}`;
-window.BCN={
-  get(k){ if(k===BCN_SKEY)return JSON.stringify(bcnSV()); try{return localStorage.getItem(bcnLS(k));}catch{return null;} },
-  set(k,v){ if(k!==BCN_SKEY){ try{v==null?localStorage.removeItem(bcnLS(k)):localStorage.setItem(bcnLS(k),v);}catch{} return; } bcnSync(v==null?{}:JSON.parse(v)); }
-};
-async function bcnSync(nv){
-  const cur=Object.fromEntries(data.reports.map(r=>[r.key,r])), jobs=[];
-  for(const k in nv){ const d=JSON.stringify(nv[k]); if(cur[k]?.data===d)continue;
-    if(d.length>200000){jobs.push(Promise.reject(Object.assign(new Error("Báo cáo quá lớn."),{vi:true})));continue;}
-    jobs.push(be.saveReport(cur[k]||null,{key:k,ngay:String(nv[k].ngay||""),to:String(nv[k].to||"").trim(),data:d})); }
-  for(const k in cur) if(!(k in nv)) jobs.push(be.removeReport(cur[k]));
-  const bad=(await Promise.allSettled(jobs)).find(x=>x.status==="rejected");
-  if(bad){ toast("Không lưu được lên máy chủ: "+viErr(bad.reason)); bcnShown=""; bcnPush(true); }
-}
-function bcnPush(force){ const w=bcnFrame?.contentWindow, j=JSON.stringify(bcnSV()); if(!w||(!force&&j===bcnShown))return; bcnShown=j;
-  if(w.__bcnSV)w.__bcnSV(JSON.parse(j)); }
-/* Tổ trong Báo cáo ngày lấy theo sơ đồ bộ máy: [tên tổ trưởng, SĐT, tên tổ] */
-function bcnTT(){ const sv=data.bomay.find(x=>x.id==="tram"); let ds=sv?.ds; if(!Array.isArray(ds))ds=data.cbcs.length?bmDs(bmData()):[]; return ds.map(x=>[x.ten,x.sdt||"",x.to]); }
-let bcnTTKey="";
-function bcnMount(){
-  const box=$("#bcnBox"); if(!box||bcnFrame||!bcnSrc||!loaded.reports||!loaded.bomay)return;
-  const tt=bcnTT(); bcnTTKey=JSON.stringify(tt);
-  let h=bcnSrc;
-  if(tt.length) h=h.replace(/const TT=\[[\s\S]*?\]\];/,m=>{ let old=[]; try{old=Function("return "+m.slice(9,-1))();}catch{}
-      const L=tt.map(([n,p,g])=>[n,p||(old.find(o=>o[0].toLowerCase()===n.toLowerCase())||[])[1]||"",g]);
-      old.forEach(o=>{ if(!L.some(x=>x[0].toLowerCase()===o[0].toLowerCase()))L.push([o[0],o[1]||"",""]); });
-      return "const TT="+JSON.stringify(L).replace(/</g,"\\u003c")+";const toLb=n=>{const t=ttOf(n);return t&&t[2]?t[2]+' ('+n+')':(n||'')};"; })
-    .replace("`Tổ: ${S.to||''}`",()=>"`Tổ: ${toLb(S.to)}`").replace("`Tổ: ${s.to||''}`",()=>"`Tổ: ${toLb(s.to)}`")
-    .replace("TT.map(([n])=>`<option value=\"${esc(n)}\">${esc(n)}</option>`)","TT.map(([n,,g])=>`<option value=\"${esc(n)}\">${esc(g?g+' – '+n:n)}</option>`)")
-    .replace("const t=ttOf(sel.value);S.to=t[0];S.b707.sdt=t[1];","const t=ttOf(sel.value);S.to=t[0];S.b707.sdt=t[1];if(t[2]){const g=String(t[2]).match(/\\d+(?:\\.\\d+)*/);if(g)S.b707.toSo=g[0];}")
-    .replace("ts.map(t=>`<option value=\"${esc(t)}\">${esc(t)}</option>`)","ts.map(t=>`<option value=\"${esc(t)}\">${esc((ttOf(t)&&ttOf(t)[2]?ttOf(t)[2]+' – ':'')+t)}</option>`)");
-  h=h.replace(/\blocalStorage\b/g,"__LS").replace("let SV=load(SKEY)||{};",()=>"let SV=load(SKEY)||{};window.__bcnSV=v=>{SV=v;Object.values(SV).forEach(norm);refreshSaved();render();if(location.hash==='#thongke')stats()};");
-  const inj='<script>window.__LS={getItem:k=>parent.BCN.get(k),setItem:(k,v)=>parent.BCN.set(k,String(v)),removeItem:k=>parent.BCN.set(k,null)};<\/script><style>#wm{display:none!important}</style>';
-  h=/<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,m=>m+inj):inj+h;
-  bcnShown=JSON.stringify(bcnSV());
-  const f=document.createElement("iframe"); f.id="bcnf"; f.title="Phần mềm Báo cáo ngày"; f.allow="clipboard-write"; f.srcdoc=h; bcnFrame=f; box.replaceChildren(f);
-}
-function bcnBody(){ if(bcnFrame&&loaded.bomay&&JSON.stringify(bcnTT())!==bcnTTKey){ bcnFrame=null; } if(!bcnFrame)return bcnMount(); bcnPush(); }
-async function bcnPage(m){
-  m.innerHTML=`<div class="top"><h2>Báo cáo ngày</h2><div class="row">${canM(me,"bcn","xuat")?'<button id="bcxB">Xuất số liệu ngày (Excel)</button><button id="ttB">Kết quả theo tổ (Excel)</button>':""}${isAdmin(me)?'<button id="bcnUp">Cài hoặc cập nhật phần mềm</button><input type="file" id="bcnFile" accept=".html,.htm,text/html" hidden>':""}</div></div><div id="bcnBox"><p class="empty">Đang tải…</p></div>`;
-  if($("#bcxB"))$("#bcxB").onclick=bcxDialog; if($("#ttB"))$("#ttB").onclick=ttDialog;
-  if(isAdmin(me)){ $("#bcnUp").onclick=()=>$("#bcnFile").click();
-    $("#bcnFile").onchange=async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f)return;
-      try{ const h=await f.text();
-        if(!h.includes(BCN_SKEY))fail("File này không phải phần mềm Báo cáo ngày.");
-        if(new Blob([h]).size>1000000)fail("File quá lớn (tối đa khoảng 1 MB).");
-        await be.setApp("bcn",h,f.name); bcnSrc=h; toast("Đã cài phần mềm Báo cáo ngày"); if(tab==="bcn")page(); }
-      catch(x){ toast(viErr(x)); } }; }
-  if(!canM(me,"bcn","xem")){ $("#bcnBox").innerHTML='<p class="empty">Bạn chưa được cấp quyền xem dữ liệu.</p>'; return; }
-  if(!bcnSrc){ try{ bcnSrc=(await be.getApp("bcn"))?.html||null; }catch(x){ if(tab==="bcn"&&$("#bcnBox"))$("#bcnBox").innerHTML=`<p class="empty">${esc(viErr(x))}</p>`; return; } }
-  if(tab!=="bcn"||!$("#bcnBox"))return;
-  if(!bcnSrc){ $("#bcnBox").innerHTML=`<p class="empty">${isAdmin(me)?"Chưa cài phần mềm. Bấm “Cài hoặc cập nhật phần mềm” rồi chọn file Báo cáo ngày.html.":"Admin chưa cài phần mềm Báo cáo ngày."}</p>`; return; }
-  bcnMount();
 }
 
 /* ----- Quản lý công tác: lịch trực, điều tra cơ bản, TNGT; dữ liệu các mục này dùng chung trên Firebase ----- */
@@ -1994,8 +1937,7 @@ function shell(){
 const main=()=>app.querySelector("main");
 function page(){
   const m=main(); killMap(); dtKill();
-  if(tab==="dtcb")return dtPage(m); bcnFrame=null; qFrame=null; m.classList.toggle("wide",tab==="bcn"||tab==="qlct");
-  if(tab==="bcn")return bcnPage(m);
+  if(tab==="dtcb")return dtPage(m); qFrame=null; m.classList.toggle("wide",tab==="qlct");
   if(tab==="tk")return tkPage(m);
   if(tab==="qlct")return qPage(m);
   if(tab==="map")return mapPage(m);
@@ -2043,7 +1985,6 @@ Phạm vi: ${SCOPES[isAdmin(me)?"all":me.scope]}</p><div class="row"><button id=
 const filtered=()=>{const q=flt.q.trim().toLowerCase();return data.records.filter(r=>(!flt.st||r.status===flt.st)&&(!q||[r.title,r.note,r.ownerName,unitName(r.unitId),wardName(r.ward)].join(" ").toLowerCase().includes(q))).sort((a,b)=>b.updatedAt-a.updatedAt);};
 function body(){
   if(tab==="dtcb")return dtBody();
-  if(tab==="bcn")return bcnBody();
   if(tab==="tk")return tkBody();
   if(tab==="qlct")return qBody();
   if(tab==="map")return drawMap();
