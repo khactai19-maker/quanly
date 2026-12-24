@@ -1043,7 +1043,7 @@ function bcnMount(){
     .replace("const t=ttOf(sel.value);S.to=t[0];S.b707.sdt=t[1];","const t=ttOf(sel.value);S.to=t[0];S.b707.sdt=t[1];if(t[2]){const g=String(t[2]).match(/\\d+(?:\\.\\d+)*/);if(g)S.b707.toSo=g[0];}")
     .replace("ts.map(t=>`<option value=\"${esc(t)}\">${esc(t)}</option>`)","ts.map(t=>`<option value=\"${esc(t)}\">${esc((ttOf(t)&&ttOf(t)[2]?ttOf(t)[2]+' – ':'')+t)}</option>`)");
   h=h.replace(/\blocalStorage\b/g,"__LS").replace("let SV=load(SKEY)||{};",()=>"let SV=load(SKEY)||{};window.__bcnSV=v=>{SV=v;Object.values(SV).forEach(norm);refreshSaved();render();if(location.hash==='#thongke')stats()};");
-  const inj='<script>window.__LS={getItem:k=>parent.BCN.get(k),setItem:(k,v)=>parent.BCN.set(k,String(v)),removeItem:k=>parent.BCN.set(k,null)};<\/script><style>#wm,#side,#scrim,#menuBtn,#vnd{display:none!important}.app{grid-template-columns:minmax(0,1fr)!important}</style>';
+  const inj='<script>window.__LS={getItem:k=>parent.BCN.get(k),setItem:(k,v)=>parent.BCN.set(k,String(v)),removeItem:k=>parent.BCN.set(k,null)};<\/script><style>#wm,#side,#scrim,#menuBtn,#vnd,.main>.top{display:none!important}.wrap{padding-top:12px!important;padding-bottom:24px!important}.app{grid-template-columns:minmax(0,1fr)!important}</style>';
   h=/<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,m=>m+inj):inj+h;
   /* chỉ dùng phần Báo cáo ngày: luôn ở trang nhập báo cáo */
   const only='<script>(()=>{const f=()=>{if(location.hash!=="#nhap")location.hash="nhap";};f();addEventListener("hashchange",f);})();<\/script>';
