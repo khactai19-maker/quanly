@@ -1043,24 +1043,19 @@ function bcnMount(){
     .replace("const t=ttOf(sel.value);S.to=t[0];S.b707.sdt=t[1];","const t=ttOf(sel.value);S.to=t[0];S.b707.sdt=t[1];if(t[2]){const g=String(t[2]).match(/\\d+(?:\\.\\d+)*/);if(g)S.b707.toSo=g[0];}")
     .replace("ts.map(t=>`<option value=\"${esc(t)}\">${esc(t)}</option>`)","ts.map(t=>`<option value=\"${esc(t)}\">${esc((ttOf(t)&&ttOf(t)[2]?ttOf(t)[2]+' – ':'')+t)}</option>`)");
   h=h.replace(/\blocalStorage\b/g,"__LS").replace("let SV=load(SKEY)||{};",()=>"let SV=load(SKEY)||{};window.__bcnSV=v=>{SV=v;Object.values(SV).forEach(norm);refreshSaved();render();if(location.hash==='#thongke')stats()};");
-  const inj='<script>window.__LS={getItem:k=>parent.BCN.get(k),setItem:(k,v)=>parent.BCN.set(k,String(v)),removeItem:k=>parent.BCN.set(k,null)};<\/script><style>#wm{display:none!important}</style>';
+  const inj='<script>window.__LS={getItem:k=>parent.BCN.get(k),setItem:(k,v)=>parent.BCN.set(k,String(v)),removeItem:k=>parent.BCN.set(k,null)};<\/script><style>#wm,#side,#scrim,#menuBtn,#vnd{display:none!important}.app{grid-template-columns:minmax(0,1fr)!important}</style>';
   h=/<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,m=>m+inj):inj+h;
+  /* chỉ dùng phần Báo cáo ngày: luôn ở trang nhập báo cáo */
+  const only='<script>(()=>{const f=()=>{if(location.hash!=="#nhap")location.hash="nhap";};f();addEventListener("hashchange",f);})();<\/script>';
+  h=/<\/body>/i.test(h)?h.replace(/<\/body>(?![\s\S]*<\/body>)/i,()=>only+"</body>"):h+only;
   bcnShown=JSON.stringify(bcnSV());
   const f=document.createElement("iframe"); f.id="bcnf"; f.title="Phần mềm Báo cáo ngày"; f.allow="clipboard-write"; f.srcdoc=h; bcnFrame=f; box.replaceChildren(f);
 }
 function bcnBody(){ if(bcnFrame&&loaded.bomay&&JSON.stringify(bcnTT())!==bcnTTKey){ bcnFrame=null; } if(!bcnFrame)return bcnMount(); bcnPush(); }
 async function bcnPage(m){
-  m.innerHTML=`<div class="top"><h2>Báo cáo ngày</h2><div class="row">${canM(me,"bcn","xuat")?'<button id="bcxB">Xuất số liệu ngày (Excel)</button><button id="ttB">Kết quả theo tổ (Excel)</button>':""}${isAdmin(me)?'<button id="bcnUp">Cài hoặc cập nhật phần mềm</button><input type="file" id="bcnFile" accept=".html,.htm,text/html" hidden>':""}</div></div><div id="bcnBox"><p class="empty">Đang tải…</p></div>`;
+  m.innerHTML=`<div class="top"><h2>Báo cáo ngày</h2><div class="row">${canM(me,"bcn","xuat")?'<button id="bcxB">Xuất số liệu ngày (Excel)</button><button id="ttB">Kết quả theo tổ (Excel)</button>':""}</div></div><div id="bcnBox"><p class="empty">Đang tải…</p></div>`;
   if($("#bcxB"))$("#bcxB").onclick=bcxDialog; if($("#ttB"))$("#ttB").onclick=ttDialog;
-  if(isAdmin(me)){ $("#bcnUp").onclick=()=>$("#bcnFile").click();
-    $("#bcnFile").onchange=async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f)return;
-      try{ const h=await f.text();
-        if(!h.includes(BCN_SKEY))fail("File này không phải phần mềm Báo cáo ngày.");
-        if(new Blob([h]).size>1000000)fail("File quá lớn (tối đa khoảng 1 MB).");
-        await be.setApp("bcn",h,f.name); bcnSrc=h; toast("Đã cài phần mềm Báo cáo ngày"); if(tab==="bcn")page(); }
-      catch(x){ toast(viErr(x)); } }; }
   if(!canM(me,"bcn","xem")){ $("#bcnBox").innerHTML='<p class="empty">Bạn chưa được cấp quyền xem dữ liệu.</p>'; return; }
-  if(!bcnSrc){ try{ bcnSrc=(await be.getApp("bcn"))?.html||null; }catch(x){ if(tab==="bcn"&&$("#bcnBox"))$("#bcnBox").innerHTML=`<p class="empty">${esc(viErr(x))}</p>`; return; } }
   if(tab!=="bcn"||!$("#bcnBox"))return;
   if(!bcnSrc){ const e=document.getElementById("bcnBuiltin"); if(e)bcnSrc=new TextDecoder().decode(Uint8Array.from(atob(e.textContent.trim()),c=>c.charCodeAt(0))); }
   if(!bcnSrc){ $("#bcnBox").innerHTML=`<p class="empty">${isAdmin(me)?"Chưa cài phần mềm. Bấm “Cài hoặc cập nhật phần mềm” rồi chọn file Báo cáo ngày.html.":"Admin chưa cài phần mềm Báo cáo ngày."}</p>`; return; }
