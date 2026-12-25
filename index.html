@@ -989,7 +989,7 @@ function onState(s){
   const fresh=!me, sig=JSON.stringify(s.me); if(!fresh&&sig===meSig)return; meSig=sig; me=s.me;
   const key=JSON.stringify([me.uid,me.role,me.scope,me.unitId,JSON.stringify(me.mp||me.perms)]);
   if(key!==subKey){ subs.forEach(f=>f()); subKey=key; loaded={}; ctOn=false; anhOn=false;
-    subs=["units","records","reports","cbcs","bomay","lich","dt",...(isAdmin(me)?["users","logs"]:[])].map(c=>be.watch(c,r=>{data[c]=r;loaded[c]=true;if(me)body();})); }
+    subs=["units","records","reports","cbcs","bomay","lich","dt",...(isAdmin(me)?["users","logs"]:[])].map(c=>be.watch(c,r=>{data[c]=r;loaded[c]=true;if(me){body();if(c==='cbcs'||c==='bomay')setTimeout(bmDsSync,800);}})); }
   if(!isAdmin(me)&&["users","units","logs"].includes(tab))tab="data";
   shell(); if(fresh&&me.mustChange)passDialog(true);
 }
@@ -1028,7 +1028,17 @@ async function bcnSync(nv){
 function bcnPush(force){ const w=bcnFrame?.contentWindow, j=JSON.stringify(bcnSV()); if(!w||(!force&&j===bcnShown))return; bcnShown=j;
   if(w.__bcnSV)w.__bcnSV(JSON.parse(j)); }
 /* Tổ trong Báo cáo ngày lấy theo sơ đồ bộ máy: [tên tổ trưởng, SĐT, tên tổ] */
-function bcnTT(){ const sv=data.bomay.find(x=>x.id==="tram"); let ds=sv?.ds; if(!Array.isArray(ds))ds=data.cbcs.length?bmDs(bmData()):[]; return ds.map(x=>[x.ten,x.sdt||"",x.to,x.vai!=="cb"]); }
+/* danh sách người theo tổ: ưu tiên tính trực tiếp từ sơ đồ bộ máy (khi đọc được CBCS), nếu không thì dùng bản đã lưu */
+function bmDsNow(){ const sv=data.bomay.find(x=>x.id==="tram"); if(data.cbcs.length&&sv)return bmDs(bmData()); return Array.isArray(sv?.ds)?sv.ds:(data.cbcs.length?bmDs(bmData()):[]); }
+/* tự cập nhật bản đã lưu (để cán bộ không xem được CBCS cũng thấy đủ thành viên các tổ) */
+let bmSyncKey="";
+function bmDsSync(){ if(!me||!loaded.bomay||!loaded.cbcs||!data.cbcs.length||!canM(me,"cbcs","sua"))return; const sv=data.bomay.find(x=>x.id==="tram"); if(!sv)return;
+  const d=bmData(), ds=bmDs(d), k=JSON.stringify(ds); if(k===bmSyncKey||JSON.stringify(sv.ds||null)===k)return; bmSyncKey=k;
+  be.bmSave({truong:d.truong||"",to:d.to,ds},"Cập nhật danh sách thành viên các tổ").catch(()=>{bmSyncKey="";}); }
+function bcnTT(){ const ds=bmDsNow(), L=ds.map(x=>[x.ten,x.sdt||"",x.to,x.vai!=="cb"]);
+  /* tổ chưa chọn tổ trưởng: lấy người đầu tiên làm đại diện để tổ vẫn có trang riêng */
+  [...new Set(L.map(x=>x[2]).filter(Boolean))].forEach(g=>{ if(!L.some(x=>x[2]===g&&x[3])){ const f=L.find(x=>x[2]===g); if(f)f[3]=true; } });
+  return L; }
 let bcnTTKey="";
 function bcnMount(){
   const box=$("#bcnBox"); if(!box||bcnFrame||!bcnSrc||!loaded.reports||!loaded.bomay)return;
@@ -1496,7 +1506,7 @@ function ttRow(st){
 }
 function ttDialog(){
   if(!(canM(me,"bcn","xuat")||canM(me,"tk","xuat")))return toast("Bạn chưa có quyền xuất file.");
-  const sv=data.bomay.find(x=>x.id==="tram"), ds=Array.isArray(sv?.ds)?sv.ds:(data.cbcs.length?bmDs(bmData()):[]);
+  const sv=data.bomay.find(x=>x.id==="tram"), ds=bmDsNow();
   const names=[...new Set(data.reports.map(r=>String(r.to||"").trim()).filter(Boolean))];
   const opt=[...dsLead(ds).map(x=>[x.ten,`${x.to} – ${x.ten}`]),...names.filter(nm=>!ds.some(x=>x.ten.toLowerCase()===nm.toLowerCase())).map(nm=>[nm,nm])];
   const t=new Date(), f1=ymd(new Date(t.getFullYear(),t.getMonth(),1)), f2=ymd(new Date(t.getFullYear(),t.getMonth()+1,0));
@@ -1509,7 +1519,7 @@ function ttDialog(){
       const m=ds.find(x=>x.ten.toLowerCase()===d.to.toLowerCase()); ttXlsx(d.to,m?.to||d.to,d.a,d.b,d.all==="on"); });
 }
 function ttXlsx(name,label,a,b,all){
-  const key=name.trim().toLowerCase(), byDay={}, sv=data.bomay.find(x=>x.id==="tram"), ds=Array.isArray(sv?.ds)?sv.ds:(data.cbcs.length?bmDs(bmData()):[]);
+  const key=name.trim().toLowerCase(), byDay={}, sv=data.bomay.find(x=>x.id==="tram"), ds=bmDsNow();
   const toOf=n=>(ds.find(x=>x.ten.toLowerCase()===n)||{}).to, myTo=toOf(key);
   data.reports.filter(r=>{const n=String(r.to||"").trim().toLowerCase(); return (n===key||(myTo&&toOf(n)===myTo))&&r.ngay>=a&&r.ngay<=b;}).forEach(r=>{try{(byDay[r.ngay]=byDay[r.ngay]||[]).push(JSON.parse(r.data));}catch{}});
   let days=Object.keys(byDay).sort();
@@ -1748,7 +1758,7 @@ function tkRange(){
 }
 function tkData(){
   const [a,b]=tkRange(), sv=data.bomay.find(x=>x.id==="tram");
-  let ds=Array.isArray(sv?.ds)?sv.ds:(data.cbcs.length?bmDs(bmData()):[]);
+  let ds=bmDsNow();
   const byName=Object.fromEntries(ds.map(x=>[String(x.ten).trim().toLowerCase(),x]));
   const qs={}; if(data.cbcs.length){ const d=bmData(); bmAll(d).forEach(t=>{qs[t.ten]=bmCnt(t);}); }
   const G={}; let nRep=0;
@@ -1859,7 +1869,7 @@ function bcxDialog(){
 }
 /* báo cáo của một ngày, kèm tên hiển thị và nhóm mặc định */
 function bcxReports(day){
-  const sv=data.bomay.find(x=>x.id==="tram"), ds=Array.isArray(sv?.ds)?sv.ds:(data.cbcs.length?bmDs(bmData()):[]);
+  const sv=data.bomay.find(x=>x.id==="tram"), ds=bmDsNow();
   const by=Object.fromEntries(ds.map((x,i)=>[String(x.ten).trim().toLowerCase(),{...x,i}]));
   return data.reports.filter(r=>r.ngay===day).map(r=>{ let st; try{st=JSON.parse(r.data);}catch{return null;}
     const nm=String(r.to||st.to||"").trim(), m=by[nm.toLowerCase()], key=nm.toLowerCase();
