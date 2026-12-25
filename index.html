@@ -782,6 +782,22 @@ main.wide{max-width:1280px}
 @keyframes ntMau{0%{background-position:0% 50%}100%{background-position:400% 50%}}
 @media (prefers-reduced-motion:reduce){.side nav button .nt{animation:none}}
 .side nav button{white-space:nowrap;overflow:hidden}.side nav button .nt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block;max-width:100%;vertical-align:middle;letter-spacing:-.1px}
+
+/* ===== nền bên phải: tối huyền bí, nhạt hơn thanh menu trái một chút ===== */
+html,body{background-color:#251f47!important}
+body{background:radial-gradient(1.2px 1.2px at 12% 18%,rgba(255,255,255,.55),transparent 60%),radial-gradient(1px 1px at 63% 9%,rgba(255,255,255,.5),transparent 60%),radial-gradient(1.3px 1.3px at 88% 42%,rgba(196,181,253,.55),transparent 60%),radial-gradient(1px 1px at 35% 71%,rgba(255,255,255,.4),transparent 60%),radial-gradient(1.2px 1.2px at 76% 88%,rgba(165,243,252,.45),transparent 60%),radial-gradient(1100px 650px at 90% -10%,rgba(139,92,246,.30),transparent 62%),radial-gradient(900px 560px at 5% 105%,rgba(14,116,144,.26),transparent 62%),linear-gradient(160deg,#2d2554 0%,#262b55 48%,#203353 100%)!important;background-attachment:fixed!important}
+/* chữ tiêu đề mục, nhánh nhỏ: VIẾT HOA, in đậm, đổi màu liên tục */
+@keyframes mauChu{0%{background-position:0% 50%}100%{background-position:400% 50%}}
+.top h2{text-transform:uppercase!important;font-weight:900!important;background:linear-gradient(90deg,#f0abfc,#a5b4fc,#67e8f9,#86efac,#fde68a,#fda4af,#f0abfc)!important;background-size:400% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;animation:mauChu 9s linear infinite!important;filter:drop-shadow(0 0 6px rgba(167,139,250,.45))}
+main h3,main h4,main legend,main .card h2,main dialog h3,#dlg h3,.seg button,.bseg button,.tabs button,.chtab button{text-transform:uppercase;font-weight:800}
+main h3,main h4,main .card h2,main legend{background:linear-gradient(90deg,#7c3aed,#2563eb,#0891b2,#059669,#ca8a04,#db2777,#7c3aed);background-size:400% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;animation:mauChu 10s linear infinite}
+.seg button:not([aria-pressed=true]):not([aria-selected=true]) ,.bseg button:not([aria-pressed=true]){background-image:none}
+@media (prefers-reduced-motion:reduce){.top h2,main h3,main h4,main .card h2,main legend{animation:none!important}}
+
+/* chữ nằm trực tiếp trên nền tối (phần mềm tự gắn lớp .trenToi) */
+main .trenToi{color:#ede9fe!important;-webkit-text-fill-color:#ede9fe}
+main .trenToi.mut,main .trenToi.empty,main .trenToi.mpnote,main .mut.trenToi{color:#c4b5fd!important;-webkit-text-fill-color:#c4b5fd}
+main .trenToi a{color:#a5f3fc}
 </style>
 </head>
 <body>
@@ -1050,8 +1066,8 @@ function bcnPush(force){ const w=bcnFrame?.contentWindow, j=JSON.stringify(bcnSV
 /* danh sách người theo tổ: ưu tiên tính trực tiếp từ sơ đồ bộ máy (khi đọc được CBCS), nếu không thì dùng bản đã lưu */
 function bmDsNow(){ const sv=data.bomay.find(x=>x.id==="tram"); if(data.cbcs.length&&sv)return bmDs(bmData()); return Array.isArray(sv?.ds)?sv.ds:(data.cbcs.length?bmDs(bmData()):[]); }
 /* tự cập nhật bản đã lưu (để cán bộ không xem được CBCS cũng thấy đủ thành viên các tổ) */
-const APP_VER="25/12/2026 – 23:20";
-const TCSS="<style>table th,table td{text-align:center!important;vertical-align:middle!important}</style>";
+const APP_VER="25/12/2026 – 23:40";
+const TCSS="<style>table th,table td{text-align:center!important;vertical-align:middle!important}@keyframes mauChu{0%{background-position:0% 50%}100%{background-position:400% 50%}}.sec>h2,.sec h3.sub,.tosec .tsh,.tosec .tsh b,.totabs button b{text-transform:uppercase;font-weight:800}.sec>h2,.sec h3.sub{background:linear-gradient(90deg,#7c3aed,#2563eb,#0891b2,#059669,#ca8a04,#db2777,#7c3aed);background-size:400% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;animation:mauChu 10s linear infinite}.sec>h2 small{-webkit-text-fill-color:transparent}@media (prefers-reduced-motion:reduce){.sec>h2,.sec h3.sub{animation:none}}</style>";
 let bmSyncKey="";
 function bmDsSync(){ if(!me||!loaded.bomay||!loaded.cbcs||!data.cbcs.length||!canM(me,"cbcs","sua"))return; const sv=data.bomay.find(x=>x.id==="tram"); if(!sv)return;
   const d=bmData(), ds=bmDs(d), k=JSON.stringify(ds); if(k===bmSyncKey||JSON.stringify(sv.ds||null)===k)return; bmSyncKey=k;
@@ -1085,7 +1101,7 @@ function bcnMount(){
   h=/<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,m=>m+inj):inj+h;
   /* chỉ dùng các phần Báo cáo ngày, Báo cáo chuyên đề, Báo cáo 707 */
   const only='<script>(()=>{const A=["nhap","chuyende","bd","kt","kk","kq"],f=()=>{if(!A.includes(location.hash.slice(1)))location.hash="nhap";parent.bcnTabSync&&parent.bcnTabSync(location.hash.slice(1));};f();addEventListener("hashchange",f);})();<\/script>';
-  h=/<\/body>/i.test(h)?h.replace(/<\/body>(?![\s\S]*<\/body>)/i,()=>only+"</body>"):h+only;
+  h=/<\/body>/i.test(h)?h.replace(/<\/body>(?![\s\S]*<\/body>)/i,()=>only+TCSS+"</body>"):h+only+TCSS;
   bcnShown=JSON.stringify(bcnSV());
   const f=document.createElement("iframe"); f.id="bcnf"; f.title="Phần mềm Báo cáo ngày"; f.allow="clipboard-write"; f.srcdoc=h; bcnFrame=f; box.replaceChildren(f);
 }
@@ -2816,6 +2832,15 @@ function pnRows(tu,den){ return data.reports.filter(r=>r.ngay&&r.ngay>=tu&&r.nga
     const p=st&&st.pnd; if(!p||!Array.isArray(p.m))return null; const m=p.m.map(x=>(x||[]).map(v=>+v||0)), xe=[0,1,2,3,4].map(j=>m.reduce((a,x)=>a+(x[j]||0),0)), loi=m.map(x=>x.reduce((a,v)=>a+v,0)), tong=xe.reduce((a,v)=>a+v,0);
     if(!tong&&!+p.tien&&!+p.tuoc&&!+p.diem)return null;
     return {ngay:r.ngay,to:"Phạt nguội",tong,xe,loi,khacTxt:String(p.khacTxt||""),tien:+p.tien||0,tuoc:+p.tuoc||0,diem:+p.diem||0}; }).filter(Boolean).sort((a,b)=>a.ngay<b.ngay?-1:1); }
+
+/* chữ nằm trực tiếp trên nền tối bên phải: gắn lớp .trenToi để đổi sang màu sáng */
+(()=>{ const nen=new WeakMap(), coNen=el=>{ if(nen.has(el))return nen.get(el); const cs=getComputedStyle(el); const v=(cs.backgroundColor!=="rgba(0, 0, 0, 0)"&&cs.backgroundColor!=="transparent")||(cs.backgroundImage!=="none"&&!/^linear-gradient\(90deg/.test(cs.backgroundImage)&&cs.backgroundClip!=="text"); nen.set(el,v); return v; };
+  let t0=null; const quet=()=>{ const m=document.querySelector("main"); if(!m)return; const cache=new Map();
+    const tren=el=>{ let a=el; while(a&&a!==m){ if(cache.has(a))return cache.get(a); if(coNen(a)){cache.set(a,false);return false;} a=a.parentElement; } return true; };
+    m.querySelectorAll("p,span,div,b,label,small,strong,em,li,a").forEach(el=>{ if(el.closest(".top h2,.leaflet-container,dialog,canvas,iframe"))return;
+      if(![...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))return; const on=tren(el); if(on!==el.classList.contains("trenToi"))el.classList.toggle("trenToi",on); }); };
+  new MutationObserver(ms=>{ if(ms.every(x=>x.target.nodeType===1&&x.attributeName==="class"))return; clearTimeout(t0); t0=setTimeout(quet,60); }).observe(document.getElementById("app"),{childList:true,subtree:true});
+  setTimeout(quet,300); })();
 function tkPrint(){
   const D=tkData(), R=tkSortRows(D.rows), w=window.open("","_blank"); if(!w)return toast("Trình duyệt đang chặn cửa sổ in.");
   const d=v=>(v||"").split("-").reverse().join("/");
