@@ -1034,7 +1034,7 @@ function bcnPush(force){ const w=bcnFrame?.contentWindow, j=JSON.stringify(bcnSV
 /* danh sách người theo tổ: ưu tiên tính trực tiếp từ sơ đồ bộ máy (khi đọc được CBCS), nếu không thì dùng bản đã lưu */
 function bmDsNow(){ const sv=data.bomay.find(x=>x.id==="tram"); if(data.cbcs.length&&sv)return bmDs(bmData()); return Array.isArray(sv?.ds)?sv.ds:(data.cbcs.length?bmDs(bmData()):[]); }
 /* tự cập nhật bản đã lưu (để cán bộ không xem được CBCS cũng thấy đủ thành viên các tổ) */
-const APP_VER="25/12/2026 – 11:15";
+const APP_VER="25/12/2026 – 11:30";
 const TCSS="<style>table th,table td{text-align:center!important;vertical-align:middle!important}</style>";
 let bmSyncKey="";
 function bmDsSync(){ if(!me||!loaded.bomay||!loaded.cbcs||!data.cbcs.length||!canM(me,"cbcs","sua"))return; const sv=data.bomay.find(x=>x.id==="tram"); if(!sv)return;
@@ -2420,7 +2420,8 @@ function lttDialog(){
 function lttPdf(w,a,C){
   const d0=new Date(a+"T00:00"), days=[...Array(7)].map((_,i)=>ymd(new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+i)));
   const WD=["CHỦ NHẬT","THỨ 2","THỨ 3","THỨ 4","THỨ 5","THỨ 6","THỨ 7"], N=days.map(lttNgay), tr=data.cbcs.find(x=>x.id===bmData().truong), e=esc;
-  const row=(lab,f,h)=>`<tr style="height:${h||0}px"><th>${lab}</th>${N.map(f).join("")}</tr>`, td=L=>`<td>${L.map(e).join(", ")}</td>`;
+  const we=days.map(d=>[0,6].includes(new Date(d+"T00:00").getDay()));
+  const row=(lab,f,h,c)=>`<tr class="${c||""}" style="height:${h||0}px"><th>${lab}</th>${N.map((n,i)=>f(n,i).replace("<td",`<td${we[i]?' class="we"':""}`)).join("")}</tr>`, td=L=>`<td>${L.map(e).join(", ")}</td>`;
   const tb=n=>{ const a1=n.tb.filter((_,i)=>i%2===0), b1=n.tb.filter((_,i)=>i%2===1); return `<td>${n.tb.length?`<small>${e(C.ca1)}</small><br>${e(a1.join(", "))}<br><small>${e(C.ca2)}</small><br>${e(b1.join(", "))}`:""}</td>`; };
   const nm=`LICH_TRUC_TUAN_${dmy(days[0]).replace(/\//g,"-")}`;
   w.document.write(`<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>${nm}</title><style>
@@ -2428,14 +2429,19 @@ function lttPdf(w,a,C){
   .hd{display:grid;grid-template-columns:42% 58%;text-align:center;font-size:15px}.hd b{display:inline-block;border-bottom:1px solid #000;padding-bottom:1px}
   h1{text-align:center;font-size:17px;margin:14px 0 2px}.tu{text-align:center;font-style:italic;font-size:16px;margin:0 0 8px}
   table.m{border-collapse:collapse;width:100%;table-layout:fixed}table.m th,table.m td{border:1px solid #000;padding:3px 4px;text-align:center;vertical-align:middle;font-size:12.5px;line-height:1.25}
-  table.m thead th{font-size:12.5px}table.m tbody th{font-size:13.5px;width:6.8%}table.m small{font-size:11px}
-  .dg{position:relative;background:linear-gradient(to top right,transparent calc(50% - .5px),#000 50%,transparent calc(50% + .5px))}.dg span{position:absolute;font-weight:700}.dg .a{top:2px;right:4px}.dg .b{bottom:2px;left:4px}
+  table.m{border:1.5px solid #1f3b5c}table.m th,table.m td{border-color:#7f96b2}
+  table.m thead th{font-size:12.5px;background:#1f4e79;color:#fff;letter-spacing:.2px}table.m thead th.we{background:#8b2a2a}table.m thead th span.dt{display:block;font-weight:400;font-size:11.5px;color:#dbe7f5}table.m thead th.we span.dt{color:#f8dcdc}
+  table.m tbody th{font-size:13.5px;width:6.8%;background:#deeaf6;color:#1f3b5c}table.m small{font-size:11px;color:#1f6f3f;font-weight:700}
+  table.m tbody td.we{background:#fdf3f3}table.m tr.sl td{background:#fff4cc;font-size:14px;color:#7a4b00}table.m tr.sl th{background:#ffe8a3;color:#7a4b00}table.m tr.sl td.we{background:#ffeec2}
+  table.m tr.tram td{background:#f5f9fd}table.m tr.tram td.we{background:#fbeff0}table.m tr.tb th{background:#d6efdd;color:#1f5c33}table.m tr.tb td{background:#f1faf3}table.m tr.xl th{background:#fde3cf;color:#8a3d0c}table.m tr.xl td{background:#fff7f0}
+  .dg{background:linear-gradient(to top right,#1f4e79 calc(50% - .6px),#9fb8d4 50%,#1f4e79 calc(50% + .6px))!important}h1{color:#1f3b5c;letter-spacing:1px}
+  .dg{position:relative;background:linear-gradient(to top right,transparent calc(50% - .5px),#000 50%,transparent calc(50% + .5px))}.dg span{position:absolute;font-weight:700;color:#fff}.dg .a{top:2px;right:4px}.dg .b{bottom:2px;left:4px}
   .gc{font-style:italic;font-size:15px;text-align:justify;margin:8px 0 6px;text-indent:24px}.ft{display:grid;grid-template-columns:62% 38%}.ft .r{text-align:center}.ft p{margin:1px 0}
   </style></head><body>
   <div class="hd"><div>PHÒNG CẢNH SÁT GIAO THÔNG<br><b>TRẠM CSGT TUY AN</b></div><div><span style="font-weight:700">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</span><br><b>Độc lập – Tự do – Hạnh phúc</b></div></div>
   <h1>LỊCH TRỰC TUẦN</h1><p class="tu">(Từ ngày ${dmy(days[0])} đến ${dmy(days[6])})</p>
-  <table class="m"><colgroup><col style="width:6.8%">${days.map(()=>'<col>').join("")}</colgroup><thead><tr style="height:40px"><th class="dg"><span class="a">Ngày</span><span class="b">Đơn vị</span></th>${days.map(d=>`<th>${WD[new Date(d+"T00:00").getDay()]}<br>${dmy(d)}</th>`).join("")}</tr></thead><tbody>
-  ${row("Số lượng",n=>`<td><b>${n.sl||""}</b></td>`)}${row("Trạm CSGT Tuy An",n=>td(n.H.tram),70)}${row("Đồng Xuân",n=>td(n.H.dx),38)}${row("Tuy An",n=>td(n.H.ta),38)}${row("Sông Cầu",n=>td(n.H.sc),48)}${row("Trực ban",tb,58)}${row("Trực Xử lý",n=>`<td>${n.H.xl.map(e).join("<br>")}</td>`,42)}</tbody></table>
+  <table class="m"><colgroup><col style="width:6.8%">${days.map(()=>'<col>').join("")}</colgroup><thead><tr style="height:40px"><th class="dg"><span class="a">Ngày</span><span class="b">Đơn vị</span></th>${days.map((d,i)=>`<th${we[i]?' class="we"':""}>${WD[new Date(d+"T00:00").getDay()]}<span class="dt">${dmy(d)}</span></th>`).join("")}</tr></thead><tbody>
+  ${row("Số lượng",n=>`<td><b>${n.sl||""}</b></td>`,0,"sl")}${row("Trạm CSGT Tuy An",n=>td(n.H.tram),70,"tram")}${row("Đồng Xuân",n=>td(n.H.dx),38)}${row("Tuy An",n=>td(n.H.ta),38)}${row("Sông Cầu",n=>td(n.H.sc),48)}${row("Trực ban",tb,58,"tb")}${row("Trực Xử lý",n=>`<td>${n.H.xl.map(e).join("<br>")}</td>`,42,"xl")}</tbody></table>
   ${C.ghi?`<p class="gc"><b>* Ghi chú:</b> ${e(C.ghi)}</p>`:""}
   <div class="ft"><div><p><b><i>Nơi nhận:</i></b></p>${String(C.nn||"").split("\n").filter(Boolean).map(l=>`<p style="font-size:13px">${e(l)}</p>`).join("")}</div>
   <div class="r"><p style="font-size:15px"><b>TRƯỞNG TRẠM</b></p>${C.ky?`<p><i>${e(C.ky)}</i></p>`:""}<p style="height:34px"></p><p style="font-size:15px"><b>${e(tr?[tr.capBac,tr.ten].filter(Boolean).join(" "):"")}</b></p></div></div>
