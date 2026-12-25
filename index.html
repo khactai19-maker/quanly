@@ -1034,7 +1034,7 @@ function bcnPush(force){ const w=bcnFrame?.contentWindow, j=JSON.stringify(bcnSV
 /* danh sách người theo tổ: ưu tiên tính trực tiếp từ sơ đồ bộ máy (khi đọc được CBCS), nếu không thì dùng bản đã lưu */
 function bmDsNow(){ const sv=data.bomay.find(x=>x.id==="tram"); if(data.cbcs.length&&sv)return bmDs(bmData()); return Array.isArray(sv?.ds)?sv.ds:(data.cbcs.length?bmDs(bmData()):[]); }
 /* tự cập nhật bản đã lưu (để cán bộ không xem được CBCS cũng thấy đủ thành viên các tổ) */
-const APP_VER="25/12/2026 – 12:30";
+const APP_VER="25/12/2026 – 12:45";
 const TCSS="<style>table th,table td{text-align:center!important;vertical-align:middle!important}</style>";
 let bmSyncKey="";
 function bmDsSync(){ if(!me||!loaded.bomay||!loaded.cbcs||!data.cbcs.length||!canM(me,"cbcs","sua"))return; const sv=data.bomay.find(x=>x.id==="tram"); if(!sv)return;
@@ -2559,6 +2559,12 @@ function lttDocx(a,C){
 /* ----- LẬP LỊCH TRỰC TUẦN ngay trên phần mềm: bảng 7 ngày theo mẫu, lưu vào lịch từng ngày rồi xuất Word/PDF ----- */
 const LTE_R=[["ch","Trực chỉ huy"],["tram","Trạm CSGT Tuy An"],["dx","Đồng Xuân"],["ta","Tuy An"],["sc","Sông Cầu"],["c1","Trực ban ca 1"],["c2","Trực ban ca 2"],["xl","Trực Xử lý"]];
 let lteA="", lteD=null, lteDirty=false;
+/* danh sách người hiện ở nhóm “Chỉ huy Trạm” của ô Trực chỉ huy (lưu trên máy này); null = tự lấy Trưởng Trạm, Phó Trưởng Trạm */
+const LTE_CH="lichTrucChiHuy_v1", lteChList=()=>{ try{ const v=JSON.parse(localStorage.getItem(LTE_CH)||"null"); return Array.isArray(v)?v:null; }catch{ return null; } };
+function lteChDialog(m){ const cur=lteChList(), P=lteNguoi(), auto=p=>(bmData().truong===p.id||/trưởng trạm|phó trạm/i.test(String(p.chucVu||"")))&&!["dx","ta","sc"].includes(lttHang(p.id));
+  open("Danh sách Trực chỉ huy",`<p class="mut" style="margin:0 0 6px">Đánh dấu những người hiện trong nhóm “Chỉ huy Trạm” của ô Trực chỉ huy. Người khác vẫn chọn được ở nhóm “Lựa chọn khác”.</p><div style="max-height:50vh;overflow:auto;columns:2">${P.map(p=>`<label class="chk" style="break-inside:avoid"><input type="checkbox" name="c_${esc(p.id)}" ${(cur?cur.includes(p.id):auto(p))?"checked":""}> ${esc(p.ten)}${p.chucVu?` <span class="mut">(${esc(p.chucVu)})</span>`:""}</label>`).join("")}</div><label class="chk"><input type="checkbox" name="goc"> Trở về mặc định (tự lấy Trưởng Trạm, Phó Trưởng Trạm)</label>`,"Lưu",v=>{
+    if(v.goc){ try{localStorage.removeItem(LTE_CH);}catch{} } else { const ids=Object.keys(v).filter(k=>k.startsWith("c_")).map(k=>k.slice(2)); try{localStorage.setItem(LTE_CH,JSON.stringify(ids));}catch{} }
+    ltePage(m); }); }
 const lteMon=d=>{ const t=d?new Date(d+"T00:00"):new Date(); return ymd(new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+6)%7))); };
 const lteDays=a=>{ const d0=new Date(a+"T00:00"); return [...Array(7)].map((_,i)=>ymd(new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+i))); };
 const lteUq=a=>[...new Set(a)];
@@ -2576,10 +2582,14 @@ function ltePage(m){
   const P=lteNguoi(), grp=k=>({tram:"tram",dx:"dx",ta:"ta",sc:"sc",xl:"xl",ch:"tram",c1:"tram",c2:"tram"})[k];
   const opt=k=>{ const g=grp(k), a=P.filter(p=>lttHang(p.id)===g), b=P.filter(p=>lttHang(p.id)!==g);
     return `<option value="">+ Thêm</option>${a.length?`<optgroup label="Thuộc ${esc(LTE_R.find(r=>r[0]===(g==="tram"?"tram":g))[1])}">${a.map(p=>`<option value="${esc(p.id)}">${esc(p.ten)}</option>`).join("")}</optgroup>`:""}<optgroup label="Cán bộ khác">${b.map(p=>`<option value="${esc(p.id)}">${esc(p.ten)}</option>`).join("")}</optgroup>`; };
-  const OPT=Object.fromEntries(LTE_R.map(([k])=>[k,opt(k)]));
+  /* Trạm, trực ban, trực xử lý: mọi CBCS trừ người thuộc 3 tổ địa bàn; trực chỉ huy: Trưởng Trạm, Phó Trạm trưởng hoặc người khác */
+  const ngoaiDB=P.filter(p=>!["dx","ta","sc"].includes(lttHang(p.id))), o2=L=>`<option value="">+ Thêm</option>${L.map(p=>`<option value="${esc(p.id)}">${esc(p.ten)}</option>`).join("")}`;
+  const LDs=lteChList(); const LD=P.filter(p=>LDs?LDs.includes(p.id):(bmData().truong===p.id||/trưởng trạm|phó trạm/i.test(String(p.chucVu||"")))&&!["dx","ta","sc"].includes(lttHang(p.id))).sort((a,b)=>(bmData().truong===b.id)-(bmData().truong===a.id)||(lttCv(a.id)==="TT"?-1:0)-(lttCv(b.id)==="TT"?-1:0));
+  const chSel=(d,cur)=>`<select data-ch="${d}" aria-label="Trực chỉ huy"><option value="">(Để trống)</option><optgroup label="Chỉ huy Trạm">${LD.map(p=>`<option value="${esc(p.id)}"${cur===p.id?" selected":""}>${esc(p.ten)}${lttCv(p.id)?` (${lttCv(p.id)})`:""}</option>`).join("")}</optgroup><optgroup label="Lựa chọn khác">${P.filter(p=>!LD.includes(p)).map(p=>`<option value="${esc(p.id)}"${cur===p.id?" selected":""}>${esc(p.ten)}</option>`).join("")}</optgroup></select>`;
+  const OPT=Object.fromEntries(LTE_R.map(([k])=>[k,["tram","c1","c2","xl"].includes(k)?o2(ngoaiDB):opt(k)]));
   const sl=d=>{ const o=lteD[d]; return lteUq([...o.ch,...o.tram,...o.dx,...o.ta,...o.sc,...o.c1,...o.c2]).length; };
   const trung=d=>{ const o=lteD[d], seen={}, t=new Set(); for(const k of ["ch","tram","dx","ta","sc","xl"])for(const id of o[k]){ if(seen[id])t.add(id); seen[id]=1; } for(const id of [...o.c1,...o.c2])if(o.c1.includes(id)&&o.c2.includes(id))t.add(id); return t; };
-  m.innerHTML=`<div class="top"><h2>Lập lịch trực tuần</h2><div class="row"><button id="lteBack">‹ Lịch tháng</button>${ed?'<button id="lteCopy">Chép tuần trước</button><button class="pri" id="lteSave">Lưu lịch tuần</button>':""}${xu?'<button id="lteW">Xuất Word, PDF</button>':""}</div></div>
+  m.innerHTML=`<div class="top"><h2>Lập lịch trực tuần</h2><div class="row"><button id="lteBack">‹ Lịch tháng</button>${ed?'<button id="lteChCfg">Danh sách chỉ huy</button><button id="lteCopy">Chép tuần trước</button><button class="pri" id="lteSave">Lưu lịch tuần</button>':""}${xu?'<button id="lteW">Xuất Word, PDF</button>':""}</div></div>
   <style>.lte{border-collapse:collapse;width:100%;min-width:1100px;table-layout:fixed;background:var(--card,#fff)}.lte th,.lte td{border:1px solid #9fb3c8;padding:5px;vertical-align:top!important}
   .lte thead th{background:#1f4e79;color:#fff;vertical-align:middle!important}.lte thead th.we{background:#8b2a2a}.lte thead th small{display:block;font-weight:400;opacity:.85}
   .lte tbody th{background:#deeaf6;color:#1f3b5c;width:118px;vertical-align:middle!important;font-size:13px}.lte tr.r-ch th{background:#e9e2fb;color:#4c1d95}.lte tr.r-c1 th,.lte tr.r-c2 th{background:#d6efdd;color:#1f5c33}.lte tr.r-xl th{background:#fde3cf;color:#8a3d0c}.lte tr.sl th,.lte tr.sl td{background:#fff4cc;color:#7a4b00;font-weight:800;text-align:center!important;vertical-align:middle!important}
@@ -2589,7 +2599,7 @@ function ltePage(m){
    <span class="mut" id="lteSt">${lteDirty?"Có thay đổi chưa lưu.":"Đã khớp với lịch đã lưu."}</span></div>
   <div style="overflow:auto"><table class="lte"><thead><tr><th style="width:118px">Ngày<br>Đơn vị</th>${days.map(d=>{const w=new Date(d+"T00:00").getDay();return `<th class="${w===0||w===6?"we":""}">${WD[w]}<small>${dmy(d)}</small></th>`;}).join("")}</tr></thead><tbody>
   <tr class="sl"><th>Số lượng</th>${days.map(d=>`<td>${sl(d)||""}</td>`).join("")}</tr>
-  ${LTE_R.map(([k,t])=>`<tr class="r-${k}"><th>${t}${k==="c1"||k==="c2"?`<br><small style="font-weight:400">${esc(k==="c1"?lttCfg().ca1:lttCfg().ca2).replace(/^-/,"")}</small>`:""}</th>${days.map(d=>{const w=new Date(d+"T00:00").getDay(),T=trung(d);return `<td class="${w===0||w===6?"we":""}">${lteD[d][k].map(id=>`<span class="ck${T.has(id)?" tr":""}">${esc(cbName(id))}${k==="ch"&&lttCv(id)?` (${lttCv(id)})`:""}${ed?`<button type="button" data-rm="${d}|${k}|${esc(id)}" aria-label="Bỏ">×</button>`:""}</span>`).join("")}${ed?`<select data-add="${d}|${k}" aria-label="Thêm người">${OPT[k]}</select>`:""}</td>`;}).join("")}</tr>`).join("")}
+  ${LTE_R.map(([k,t])=>`<tr class="r-${k}"><th>${t}${k==="c1"||k==="c2"?`<br><small style="font-weight:400">${esc(k==="c1"?lttCfg().ca1:lttCfg().ca2).replace(/^-/,"")}</small>`:""}</th>${days.map(d=>{const w=new Date(d+"T00:00").getDay(),T=trung(d);if(k==="ch"&&ed)return `<td class="${w===0||w===6?"we":""}">${chSel(d,lteD[d].ch[0]||"")}</td>`; return `<td class="${w===0||w===6?"we":""}">${lteD[d][k].map(id=>`<span class="ck${T.has(id)?" tr":""}">${esc(cbName(id))}${k==="ch"&&lttCv(id)?` (${lttCv(id)})`:""}${ed?`<button type="button" data-rm="${d}|${k}|${esc(id)}" aria-label="Bỏ">×</button>`:""}</span>`).join("")}${ed?`<select data-add="${d}|${k}" aria-label="Thêm người">${OPT[k]}</select>`:""}</td>`;}).join("")}</tr>`).join("")}
   </tbody></table></div>
   <p class="mut" style="margin-top:8px">Trực chỉ huy được ghi đầu hàng Trạm CSGT Tuy An kèm (TT)/(PTT); người trực ban tự có mặt ở hàng Trạm khi xuất, nên không cần thêm lại. Tên tô đỏ là bị trùng trong cùng ngày. Số lượng không tính hàng Trực Xử lý (theo mẫu). Bấm “Lưu lịch tuần” để ghi vào lịch từng ngày.</p>`;
   const go=a=>{ if(lteDirty&&!confirm("Tuần này có thay đổi chưa lưu. Bỏ qua thay đổi?"))return; lteLoad(a); ltePage(m); };
@@ -2597,10 +2607,11 @@ function ltePage(m){
   $("#ltePrev").onclick=()=>{ const d=new Date(lteA+"T00:00"); d.setDate(d.getDate()-7); go(ymd(d)); };
   $("#lteNext").onclick=()=>{ const d=new Date(lteA+"T00:00"); d.setDate(d.getDate()+7); go(ymd(d)); };
   $("#lteNow").onclick=()=>go(lteMon()); $("#lteDate").onchange=e=>{ if(e.target.value)go(lteMon(e.target.value)); };
+  m.querySelectorAll("[data-ch]").forEach(s=>s.onchange=()=>{ lteD[s.dataset.ch].ch=s.value?[s.value]:[]; lteDirty=true; ltePage(m); });
   m.querySelectorAll("[data-add]").forEach(s=>s.onchange=()=>{ const [d,k]=s.dataset.add.split("|"); if(s.value&&!lteD[d][k].includes(s.value)){ lteD[d][k].push(s.value); lteDirty=true; } ltePage(m); });
   m.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{ const [d,k,id]=b.dataset.rm.split("|"); lteD[d][k]=lteD[d][k].filter(x=>x!==id); lteDirty=true; ltePage(m); });
   if($("#lteCopy"))$("#lteCopy").onclick=()=>{ const prev=lteDays(lteMon(ymd(new Date(new Date(lteA+"T00:00").getTime()-7*864e5)))); lteDays(lteA).forEach((d,i)=>{ lteD[d]=JSON.parse(JSON.stringify(lteDoc(prev[i]))); }); lteDirty=true; ltePage(m); toast("Đã chép lịch tuần trước, kiểm tra rồi bấm Lưu"); };
-  if($("#lteSave"))$("#lteSave").onclick=()=>lteSave(m);
+  if($("#lteSave"))$("#lteSave").onclick=()=>lteSave(m); if($("#lteChCfg"))$("#lteChCfg").onclick=()=>lteChDialog(m);
   if($("#lteW"))$("#lteW").onclick=async()=>{ if(lteDirty){ if(!ed||!confirm("Lưu lịch tuần trước khi xuất?"))return; if(!await lteSave(m))return; } lttDialog(lteA); };
 }
 async function lteSave(m){
