@@ -1034,7 +1034,7 @@ function bcnPush(force){ const w=bcnFrame?.contentWindow, j=JSON.stringify(bcnSV
 /* danh sách người theo tổ: ưu tiên tính trực tiếp từ sơ đồ bộ máy (khi đọc được CBCS), nếu không thì dùng bản đã lưu */
 function bmDsNow(){ const sv=data.bomay.find(x=>x.id==="tram"); if(data.cbcs.length&&sv)return bmDs(bmData()); return Array.isArray(sv?.ds)?sv.ds:(data.cbcs.length?bmDs(bmData()):[]); }
 /* tự cập nhật bản đã lưu (để cán bộ không xem được CBCS cũng thấy đủ thành viên các tổ) */
-const APP_VER="25/12/2026 – 10:15";
+const APP_VER="25/12/2026 – 10:30";
 const TCSS="<style>table th,table td{text-align:center!important;vertical-align:middle!important}</style>";
 let bmSyncKey="";
 function bmDsSync(){ if(!me||!loaded.bomay||!loaded.cbcs||!data.cbcs.length||!canM(me,"cbcs","sua"))return; const sv=data.bomay.find(x=>x.id==="tram"); if(!sv)return;
@@ -2184,6 +2184,18 @@ function mpTim(cau,loc){
       return {...x,s}; }).filter(x=>x.s>=3).sort((a,b)=>b.s-a.s);
   const top=kq.length?kq[0].s:0; return {xe,so,kq:kq.filter(x=>x.s>=Math.max(3,top*0.45)).slice(0,6)};
 }
+/* nhóm lỗi liên quan: mỗi hành vi gắn các nhãn theo nội dung; lỗi có chung nhãn với lỗi tìm được thì hiện kèm */
+const MP_NH=[["gplx",/giấy phép lái xe|gplx/],["tuoi",/tuổi đến dưới/],["giao",/giao xe/],["con",/nồng độ cồn/],["matuy",/ma túy|chất kích thích/],["tocdo",/quá tốc độ|tốc độ tối thiểu/],
+  ["bien",/biển số/],["dk",/đăng ký xe/],["kd",/kiểm định/],["bh",/bảo hiểm bắt buộc/],["tai",/vượt trọng tải|chiều cao xếp hàng|xếp hàng/],["nguoi",/quá số người|chở theo|buồng lái|chở người/],
+  ["mu",/mũ bảo hiểm/],["dt",/điện thoại/],["nguoc",/đi ngược chiều/],["den",/đèn tín hiệu giao thông/],["hl",/người điều khiển giao thông/],["tn",/tai nạn/],["lang",/lạng lách|đánh võng|đuổi nhau|chạy quá tốc độ quy định$/],
+  ["dung",/^dừng|^đỗ|dừng xe, đỗ xe|dừng, đỗ xe/],["cao",/cao tốc/],["tre",/trẻ em dưới 10/],["ph",/phù hiệu/],["gsht",/giám sát hành trình|ghi nhận hình ảnh|thẻ nhận dạng/],["thu",/thu tiền|ngoài hợp đồng/],
+  ["guong",/gương chiếu hậu|không có còi|đèn soi biển số/],["lan",/chuyển làn/],["vuot",/^vượt xe|vượt bên phải/],["quay",/quay đầu/],["he",/hè phố/],["day",/dây đai an toàn/]];
+const MP_NOI={gplx:["giao","tuoi"],tuoi:["gplx","giao"],giao:["gplx","tuoi"],con:["matuy"],matuy:["con"],dk:["bien","kd"],bien:["dk"],kd:["dk"],thu:["nguoi"]};
+let mpTag=null; const mpTags=()=>mpTag||(mpTag=MP.map(r=>{const t=String(r[1]).toLowerCase().normalize("NFC");return new Set(MP_NH.filter(([,re])=>re.test(t)).map(([k])=>k));}));
+function mpLienQuan(i,xe,bo){ const T=mpTags(), want=new Set(T[i]); [...T[i]].forEach(k=>(MP_NOI[k]||[]).forEach(x=>want.add(x)));
+  if(!want.size)return []; const ord={o:0,m:1,v:2,c:3};
+  return MP.map((r,j)=>({i:j,r,s:0})).filter(x=>x.i!==i&&!bo.has(x.i)&&[...T[x.i]].some(k=>want.has(k)))
+    .sort((a,b)=>((xe&&a.r[0]!==xe)-(xe&&b.r[0]!==xe))||ord[a.r[0]]-ord[b.r[0]]||a.i-b.i).slice(0,24); }
 let mpLoc="", mpLs=[];
 function mpCard(x){ const r=x.r;
   return `<div class="mpc"><div class="mph"><span class="mpl mpl-${r[0]}">${esc(MP_LOAI[r[0]])}</span>${r[6]?'<span class="mpn">NĐ 238/2026</span>':""}</div>
@@ -2194,18 +2206,19 @@ function mpHoi(cau){
   const R=mpTim(cau,mpLoc); let tl;
   if(!R.kq.length)tl=`<p>Chưa tìm thấy hành vi phù hợp với câu hỏi “${esc(cau)}”. Hãy thử mô tả ngắn hơn, có loại xe và hành vi, ví dụ: <i>“ô tô vượt đèn đỏ”</i>, <i>“xe máy nồng độ cồn 0,3 mg”</i>, <i>“quá tốc độ 25 km/h ô tô”</i>.</p>`;
   else{ const bt=R.kq[0], xe=R.xe?MP_LOAI[R.xe]:"";
-    tl=`<p>${R.kq.length===1?"Tìm thấy 1 hành vi phù hợp":`Hành vi phù hợp nhất${R.kq.length>1?` (kèm ${R.kq.length-1} hành vi gần giống)`:""}`}${xe?` – loại xe: <b>${esc(xe)}</b>`:""}:</p>
-      <div class="mpkq">${mpCard(bt)}</div>${R.kq.length>1?`<details class="mpthem"><summary>Xem ${R.kq.length-1} hành vi gần giống</summary>${R.kq.slice(1).map(mpCard).join("")}</details>`:""}`; }
+    tl=`<p>Lỗi phù hợp nhất${xe?` – loại xe: <b>${esc(xe)}</b>`:""}:</p>
+      <div class="mpkq">${mpCard(bt)}</div>${(()=>{ const gan=R.kq.slice(1).filter(x=>x.s>=bt.s*0.7), bo=new Set([bt.i,...gan.map(x=>x.i)]), lq=[...gan,...mpLienQuan(bt.i,R.xe,bo)];
+        return lq.length?`<p class="mplqh">Các lỗi liên quan (${lq.length}):</p><div class="mplq">${lq.map(mpCard).join("")}</div>`:""; })()}`; }
   mpLs.push({q:cau,a:tl}); if(mpLs.length>30)mpLs.shift(); mpVe(); }
 function mpVe(){ const b=$("#mpChat"); if(!b)return;
-  b.innerHTML=mpLs.length?mpLs.map(m=>`<div class="mpq"><span>${esc(m.q)}</span></div><div class="mpa"><i class="mpi">AI</i><div>${m.a}</div></div>`).join("")
-   :`<div class="mpa"><i class="mpi">AI</i><div><p>Xin chào! Tôi là trợ lý tra mức phạt vi phạm giao thông đường bộ theo <b>Nghị định 168/2024/NĐ-CP</b>, đã cập nhật các sửa đổi, bổ sung của <b>Nghị định 238/2026/NĐ-CP</b> (hiệu lực từ 15/8/2026).</p><p>Hãy hỏi bằng câu bình thường, có loại xe và hành vi. Có thể ghi số km/h, mg/l khí thở hoặc % quá tải để tôi chọn đúng mức.</p></div></div>`;
+  b.innerHTML=mpLs.length?mpLs.map(m=>`<div class="mpq"><span>${esc(m.q)}</span></div><div class="mpa"><i class="mpi">₫</i><div>${m.a}</div></div>`).join("")
+   :`<div class="mpa"><i class="mpi">₫</i><div><p>Tra mức phạt vi phạm giao thông đường bộ theo <b>Nghị định 168/2024/NĐ-CP</b>, đã cập nhật các sửa đổi, bổ sung của <b>Nghị định 238/2026/NĐ-CP</b> (hiệu lực từ 15/8/2026).</p><p>Gõ hành vi vi phạm (có thể kèm loại xe, số km/h, mg/l khí thở hoặc % quá tải). Kết quả hiện lỗi phù hợp nhất và tất cả các lỗi liên quan, ví dụ tra “không có giấy phép lái xe” sẽ hiện cả lỗi của ô tô, xe máy và lỗi chủ xe giao xe cho người không đủ điều kiện.</p></div></div>`;
   b.scrollTop=b.scrollHeight;
   b.querySelectorAll("[data-cp]").forEach(x=>x.onclick=()=>{ const r=MP[+x.dataset.cp]; const t=`${r[1]}. Mức phạt: ${r[2]}.${r[4]?" Bổ sung: "+r[4]+".":""} Căn cứ: ${r[3]} Nghị định 168/2024/NĐ-CP${r[6]?" (sửa đổi, bổ sung bởi Nghị định 238/2026/NĐ-CP)":""}.`;
     (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Đã sao chép"),()=>{const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();try{document.execCommand("copy");toast("Đã sao chép");}catch{}a.remove();}); }); }
 const MP_GOI=["Ô tô vượt đèn đỏ","Xe máy nồng độ cồn 0,3 mg/l khí thở","Ô tô quá tốc độ 25 km/h","Xe máy không gương chiếu hậu","Không đội mũ bảo hiểm","Ô tô cá nhân chở khách thu tiền","Xe tải quá tải 60%","Che biển số ô tô","Chở trẻ em không có ghế an toàn","Học sinh 17 tuổi đi xe máy"];
 function mpPage(m){
-  m.innerHTML=`<div class="top"><h2>Trợ lý AI tra mức phạt</h2><div class="row"><button id="mpBang">Bảng tra</button><button id="mpXoa">Xóa hội thoại</button></div></div>
+  m.innerHTML=`<div class="top"><h2>Tra mức phạt</h2><div class="row"><button id="mpBang">Bảng tra</button><button id="mpXoa">Xóa hội thoại</button></div></div>
   <style>.mpw{display:grid;grid-template-rows:auto 1fr auto;gap:10px;height:calc(100vh - 210px);min-height:460px}.mpf0{display:flex;gap:6px;flex-wrap:wrap}.mpf0 button{border-radius:99px;padding:6px 12px;font-size:13px}.mpf0 button[aria-pressed=true]{background:var(--ac);color:#fff;border-color:var(--ac)}
   #mpChat{overflow:auto;background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
   .mpq{display:flex;justify-content:flex-end}.mpq span{background:var(--ac);color:#fff;padding:8px 12px;border-radius:14px 14px 2px 14px;max-width:80%}
@@ -2213,13 +2226,13 @@ function mpPage(m){
   .mpc{border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:12px;padding:10px 12px;margin:6px 0;background:rgba(0,0,0,.015);position:relative}.mph{display:flex;gap:6px;margin-bottom:4px;flex-wrap:wrap}
   .mpl{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#e2e8f0;color:#334155}.mpl-o{background:#dbeafe;color:#1e3a8a}.mpl-m{background:#dcfce7;color:#14532d}.mpl-v{background:#fef3c7;color:#78350f}.mpn{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#fee2e2;color:#991b1b}
   .mpt{font-weight:600}.mpf{font-size:20px;font-weight:800;color:#b91c1c;margin:4px 0}.mpb,.mpk,.mpg{font-size:13px;margin-top:3px}.mpg{color:#991b1b}.mpcp{position:absolute;top:8px;right:8px;font-size:12px;padding:3px 9px}
-  .mpthem summary{cursor:pointer;color:var(--ac2);font-weight:600;margin-top:4px}.mpin{display:flex;gap:8px}.mpin input{flex:1}.mpgoi{display:flex;gap:6px;flex-wrap:wrap}.mpgoi button{font-size:12px;padding:5px 10px;border-radius:99px}
+  .mplqh{margin:10px 0 2px;font-weight:700;color:var(--ac2)}.mplq .mpc{border-left-color:#94a3b8}.mpthem summary{cursor:pointer;color:var(--ac2);font-weight:600;margin-top:4px}.mpin{display:flex;gap:8px}.mpin input{flex:1}.mpgoi{display:flex;gap:6px;flex-wrap:wrap}.mpgoi button{font-size:12px;padding:5px 10px;border-radius:99px}
   .mpnote{font-size:12px;color:#5b6b63;margin-top:4px}</style>
   <div class="mpw"><div><div class="mpf0" role="group" aria-label="Loại xe">${[["","Tất cả"],["o","Ô tô"],["m","Mô tô, xe máy"],["v","Vận tải"],["c","Chủ xe, thẩm quyền"]].map(([k,t])=>`<button type="button" data-lx="${k}" aria-pressed="${k===mpLoc}">${t}</button>`).join("")}</div></div>
    <div id="mpChat" aria-live="polite"></div>
    <div><div class="mpgoi">${MP_GOI.map(g=>`<button type="button" data-g="${esc(g)}">${esc(g)}</button>`).join("")}</div>
     <form class="mpin" id="mpF" style="margin-top:8px"><input id="mpQ" placeholder="Hỏi mức phạt, ví dụ: ô tô vượt đèn đỏ bị phạt bao nhiêu?" autocomplete="off" aria-label="Câu hỏi"><button class="pri" type="submit">Hỏi</button></form>
-    <p class="mpnote">Dữ liệu tổng hợp ${MP.length} hành vi thường gặp từ NĐ 168/2024/NĐ-CP, cập nhật sửa đổi của NĐ 238/2026/NĐ-CP. Trợ lý chạy ngay trên máy, không gửi câu hỏi ra ngoài. Kết quả để tham khảo; khi lập biên bản cần đối chiếu văn bản gốc.</p></div></div>`;
+    <p class="mpnote">Dữ liệu tổng hợp ${MP.length} hành vi thường gặp từ NĐ 168/2024/NĐ-CP, cập nhật sửa đổi của NĐ 238/2026/NĐ-CP. Tra cứu chạy ngay trên máy, không gửi câu hỏi ra ngoài. Kết quả để tham khảo; khi lập biên bản cần đối chiếu văn bản gốc.</p></div></div>`;
   $("#mpF").onsubmit=e=>{e.preventDefault();const v=$("#mpQ").value.trim();if(!v)return;mpHoi(v);$("#mpQ").value="";$("#mpQ").focus();};
   m.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>mpHoi(b.dataset.g));
   m.querySelectorAll("[data-lx]").forEach(b=>b.onclick=()=>{mpLoc=b.dataset.lx;m.querySelectorAll("[data-lx]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.lx===mpLoc));});
@@ -2557,7 +2570,7 @@ function setupView(){
   wire(app.querySelector("form"),async d=>{const u=d.u.trim().toLowerCase();checkUser(u);checkPass(d.p);if(d.p!==d.p2)fail("Hai mật khẩu chưa khớp.");await be.setup(u,d.n.trim(),d.p);});
 }
 function shell(){
-  const tabs={...Object.fromEntries(Object.entries(MODS).filter(([k])=>canM(me,k,"xem"))),...(canM(me,"tk","xem")?{kpi:"Chấm điểm KPI TTKS"}:{}),tracuu:"Trợ lý AI tra mức phạt",cuuho:"Cứu hộ giao thông",...(isAdmin(me)?{users:"Tài khoản",units:"Tổ, đơn vị",logs:"Nhật ký"}:{}),me:"Của tôi"};
+  const tabs={...Object.fromEntries(Object.entries(MODS).filter(([k])=>canM(me,k,"xem"))),...(canM(me,"tk","xem")?{kpi:"Chấm điểm KPI TTKS"}:{}),tracuu:"Tra mức phạt",cuuho:"Cứu hộ giao thông",...(isAdmin(me)?{users:"Tài khoản",units:"Tổ, đơn vị",logs:"Nhật ký"}:{}),me:"Của tôi"};
   const PAL=[["#16a34a","#065f46"],["#2563eb","#1e3a8a"],["#9333ea","#581c87"],["#ea580c","#9a3412"],["#e11d48","#881337"],["#0d9488","#134e4a"],["#ca8a04","#713f12"],["#0891b2","#164e63"],["#4f46e5","#312e81"],["#be123c","#881337"],["#0f766e","#134e4a"],["#c2410c","#7c2d12"],["#0369a1","#0c4a6e"],["#b91c1c","#7f1d1d"],["#7c3aed","#4c1d95"],["#ea580c","#7c2d12"]], keys=["data","map","users","units","logs","me","bcn","qlct","cbcs","lich","dtcb","tk","sim","kpi","tracuu","cuuho"];
   if(!tabs[tab])tab=Object.keys(tabs)[0];
   const col=k=>PAL[keys.indexOf(k)], btn=k=>tabs[k]?`<button data-tab="${k}" style="--c:${col(k)[0]};--c2:${col(k)[1]}" ${k===tab?'aria-current="page"':""}>${tabs[k]}</button>`:"";
