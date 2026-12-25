@@ -1034,7 +1034,7 @@ function bcnPush(force){ const w=bcnFrame?.contentWindow, j=JSON.stringify(bcnSV
 /* danh sách người theo tổ: ưu tiên tính trực tiếp từ sơ đồ bộ máy (khi đọc được CBCS), nếu không thì dùng bản đã lưu */
 function bmDsNow(){ const sv=data.bomay.find(x=>x.id==="tram"); if(data.cbcs.length&&sv)return bmDs(bmData()); return Array.isArray(sv?.ds)?sv.ds:(data.cbcs.length?bmDs(bmData()):[]); }
 /* tự cập nhật bản đã lưu (để cán bộ không xem được CBCS cũng thấy đủ thành viên các tổ) */
-const APP_VER="25/12/2026 – 07:50";
+const APP_VER="25/12/2026 – 08:10";
 const TCSS="<style>table th,table td{text-align:center!important;vertical-align:middle!important}</style>";
 let bmSyncKey="";
 function bmDsSync(){ if(!me||!loaded.bomay||!loaded.cbcs||!data.cbcs.length||!canM(me,"cbcs","sua"))return; const sv=data.bomay.find(x=>x.id==="tram"); if(!sv)return;
@@ -1523,6 +1523,19 @@ function ttDialog(){
       if(!d.a||!d.b||d.a>d.b)fail("Khoảng ngày chưa đúng.");
       const m=ds.find(x=>x.ten.toLowerCase()===d.to.toLowerCase()); ttXlsx(d.to,m?.to||d.to,d.a,d.b,d.all==="on"); });
 }
+/* số liệu KẾT QUẢ THEO TỔ: mỗi ngày một dòng (dùng cho Excel và bảng trong mục Thống kê) */
+function ttCalc(name,a,b,all){
+  const key=name.trim().toLowerCase(), byDay={}, ds=bmDsNow(), N=TT_G.reduce((p,g)=>p+g[2].length,0);
+  const toOf=n=>(ds.find(x=>x.ten.toLowerCase()===n)||{}).to, myTo=toOf(key);
+  data.reports.filter(r=>{const n=String(r.to||"").trim().toLowerCase(); return (n===key||(myTo&&toOf(n)===myTo))&&(!a||r.ngay>=a)&&(!b||r.ngay<=b);}).forEach(r=>{try{(byDay[r.ngay]=byDay[r.ngay]||[]).push(JSON.parse(r.data));}catch{}});
+  let days=Object.keys(byDay).sort();
+  if(all&&a&&b){ days=[]; for(let d=new Date(a+"T00:00");ymd(d)<=b;d.setDate(d.getDate()+1))days.push(ymd(d)); }
+  const rows=days.map(d=>{ const L2=byDay[d]||[]; let v=Array(N-2).fill("");
+    if(L2.length)v=L2.map(ttRow).reduce((p,q)=>p.map((x,j)=>(x===""&&q[j]===""?"":(+x||0)+(+q[j]||0))),Array(N-2).fill(""));
+    return {d,has:!!L2.length,v:v.map(x=>x===0?"":x)}; });
+  const tot=Array(N-2).fill(0); rows.forEach(r=>r.v.forEach((x,j)=>{if(typeof x==="number")tot[j]+=x;}));
+  return {rows,tot,N,nDay:rows.filter(r=>r.has).length};
+}
 function ttXlsx(name,label,a,b,all){
   const key=name.trim().toLowerCase(), byDay={}, sv=data.bomay.find(x=>x.id==="tram"), ds=bmDsNow();
   const toOf=n=>(ds.find(x=>x.ten.toLowerCase()===n)||{}).to, myTo=toOf(key);
@@ -1809,8 +1822,29 @@ function tkBody(){
   ${R.length?`<div style="overflow:auto;margin-top:12px"><table class="tkt"><thead><tr><th>Hạng</th>${TK_C.map(([k,t])=>`<th data-s="${k}" class="${k===tkF.sk?"on":""}">${t}${k===tkF.sk?(tkF.sd<0?" ↓":" ↑"):""}</th>`).join("")}</tr></thead>
   <tbody>${R.map((r,i)=>`<tr><td style="text-align:center">${i+1}</td>${TK_C.map(([k])=>`<td>${esc(tkFmt(r,k))}</td>`).join("")}</tr>`).join("")}<tr class="tt"><td></td>${TK_C.map(([k])=>`<td>${esc(tkFmt(D.tot,k))}</td>`).join("")}</tr></tbody></table></div>
   <p class="mut" style="margin-top:8px">Bấm tiêu đề cột để xếp hạng theo cột đó. Tỷ lệ VP = vi phạm / phương tiện kiểm soát. Tổ được nhận ra theo tổ trưởng ghi trong báo cáo; báo cáo của người không phải tổ trưởng trong sơ đồ được tính thành dòng riêng.</p>`:""}`;
+  ttView(l,D);
   $("#tkM").onchange=e=>{tkF.m=e.target.value;tkBody();};
   l.querySelectorAll("th[data-s]").forEach(th=>th.onclick=()=>{const k=th.dataset.s; if(k===tkF.sk)tkF.sd=-tkF.sd; else{tkF.sk=k;tkF.sd=["to","tt"].includes(k)?1:-1;} tkBody();});
+}
+/* KẾT QUẢ THEO TỔ hiển thị ngay trong mục Thống kê, so sánh */
+function ttView(l,D){
+  const ds=bmDsNow(), lead=ds.filter(x=>x.vai!=="cb"), names=[...new Set(data.reports.map(r=>String(r.to||"").trim()).filter(Boolean))];
+  const opt=[...lead.map(x=>[x.ten,`${x.to} – ${x.ten}`]),...names.filter(nm=>!ds.some(x=>x.ten.toLowerCase()===nm.toLowerCase())).map(nm=>[nm,nm])];
+  const box=document.createElement("div"); box.className="item"; box.style.marginTop="14px";
+  if(!opt.length){ box.innerHTML='<div class="head"><h3>KẾT QUẢ THEO TỔ</h3></div><p class="empty">Chưa có tổ nào trong sơ đồ bộ máy.</p>'; l.appendChild(box); return; }
+  if(!opt.some(o=>o[0]===tkF.tt))tkF.tt=opt[0][0];
+  const lb=(opt.find(o=>o[0]===tkF.tt)||[])[1]||tkF.tt, label=(lead.find(x=>x.ten===tkF.tt)||{}).to||tkF.tt;
+  const C=ttCalc(tkF.tt,D.a,D.b,false), dm=s=>(s||"").split("-").reverse().join("/"), cell=v=>v===""?"":esc(String(typeof v==="number"?Math.round(v*100)/100:v));
+  const g=TT_G.map(([t,,c])=>`<th colspan="${c.length}"${c.length===1?' rowspan="2"':""}>${esc(t)}</th>`).join(""), h=TT_G.flatMap(([,,c])=>c.length>1?c.map(x=>`<th>${esc(x[0])}</th>`):[]).join("");
+  box.innerHTML=`<style>.ttv{border-collapse:collapse;width:100%;font-size:13px;background:var(--card,#fff)}.ttv th,.ttv td{border:1px solid var(--line);padding:5px 6px}.ttv th{background:#d9e1f2;color:#111;font-weight:700}.ttv .tt td{font-weight:700;background:#fff7d6}.ttv td{white-space:nowrap}.ttv tbody td:first-child{position:sticky;left:0;background:var(--card,#fff)}.ttv .tt td:first-child{background:#fff7d6}</style>
+   <div class="head"><h3>KẾT QUẢ THEO TỔ</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="ttSel" aria-label="Chọn tổ" style="width:auto">${opts2(opt,tkF.tt)}</select>${canM(me,"tk","xuat")||canM(me,"bcn","xuat")?'<button class="btn" id="ttX">Xuất Excel</button>':""}</div></div>
+   <p class="mut" style="margin:6px 0 8px">${esc(lb)} · từ ${esc(dm(D.a)||"…")} đến ${esc(dm(D.b)||"…")} · ${C.nDay} ngày có báo cáo</p>
+   ${C.rows.length?`<div style="overflow:auto;max-height:520px"><table class="ttv"><thead><tr>${g}</tr><tr>${h}</tr></thead><tbody>
+   ${C.rows.map(r=>`<tr><td>${esc(dm(r.d))}</td><td>${esc(label)}</td>${r.v.map(x=>`<td>${cell(x)}</td>`).join("")}</tr>`).join("")}
+   <tr class="tt"><td>Tổng cộng</td><td>${C.nDay} ngày có BC</td>${C.tot.map((x,j)=>`<td>${j>=7&&j<=10?"":cell(x||"")}</td>`).join("")}</tr></tbody></table></div>`:'<p class="empty">Tổ này chưa có báo cáo trong khoảng thời gian đã chọn.</p>'}`;
+  l.appendChild(box);
+  box.querySelector("#ttSel").onchange=e=>{tkF.tt=e.target.value;tkBody();};
+  const x=box.querySelector("#ttX"); if(x)x.onclick=()=>{ const t=new Date(), a=D.a||ymd(new Date(t.getFullYear(),t.getMonth(),1)), b=D.b||ymd(new Date(t.getFullYear(),t.getMonth()+1,0)); ttXlsx(tkF.tt,label,a,b,false); };
 }
 function tkPrint(){
   const D=tkData(), R=tkSortRows(D.rows), w=window.open("","_blank"); if(!w)return toast("Trình duyệt đang chặn cửa sổ in.");
