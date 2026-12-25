@@ -1034,7 +1034,7 @@ function bcnPush(force){ const w=bcnFrame?.contentWindow, j=JSON.stringify(bcnSV
 /* danh sách người theo tổ: ưu tiên tính trực tiếp từ sơ đồ bộ máy (khi đọc được CBCS), nếu không thì dùng bản đã lưu */
 function bmDsNow(){ const sv=data.bomay.find(x=>x.id==="tram"); if(data.cbcs.length&&sv)return bmDs(bmData()); return Array.isArray(sv?.ds)?sv.ds:(data.cbcs.length?bmDs(bmData()):[]); }
 /* tự cập nhật bản đã lưu (để cán bộ không xem được CBCS cũng thấy đủ thành viên các tổ) */
-const APP_VER="25/12/2026 – 12:45";
+const APP_VER="25/12/2026 – 13:10";
 const TCSS="<style>table th,table td{text-align:center!important;vertical-align:middle!important}</style>";
 let bmSyncKey="";
 function bmDsSync(){ if(!me||!loaded.bomay||!loaded.cbcs||!data.cbcs.length||!canM(me,"cbcs","sua"))return; const sv=data.bomay.find(x=>x.id==="tram"); if(!sv)return;
@@ -2562,7 +2562,7 @@ let lteA="", lteD=null, lteDirty=false;
 /* danh sách người hiện ở nhóm “Chỉ huy Trạm” của ô Trực chỉ huy (lưu trên máy này); null = tự lấy Trưởng Trạm, Phó Trưởng Trạm */
 const LTE_CH="lichTrucChiHuy_v1", lteChList=()=>{ try{ const v=JSON.parse(localStorage.getItem(LTE_CH)||"null"); return Array.isArray(v)?v:null; }catch{ return null; } };
 function lteChDialog(m){ const cur=lteChList(), P=lteNguoi(), auto=p=>(bmData().truong===p.id||/trưởng trạm|phó trạm/i.test(String(p.chucVu||"")))&&!["dx","ta","sc"].includes(lttHang(p.id));
-  open("Danh sách Trực chỉ huy",`<p class="mut" style="margin:0 0 6px">Đánh dấu những người hiện trong nhóm “Chỉ huy Trạm” của ô Trực chỉ huy. Người khác vẫn chọn được ở nhóm “Lựa chọn khác”.</p><div style="max-height:50vh;overflow:auto;columns:2">${P.map(p=>`<label class="chk" style="break-inside:avoid"><input type="checkbox" name="c_${esc(p.id)}" ${(cur?cur.includes(p.id):auto(p))?"checked":""}> ${esc(p.ten)}${p.chucVu?` <span class="mut">(${esc(p.chucVu)})</span>`:""}</label>`).join("")}</div><label class="chk"><input type="checkbox" name="goc"> Trở về mặc định (tự lấy Trưởng Trạm, Phó Trưởng Trạm)</label>`,"Lưu",v=>{
+  open("Danh sách Trực chỉ huy",`<p class="mut" style="margin:0 0 6px">Đánh dấu những người được chọn ở ô Trực chỉ huy. Những người này không hiện ở ô Trạm CSGT Tuy An và Trực ban.</p><div style="max-height:50vh;overflow:auto;columns:2">${P.map(p=>`<label class="chk" style="break-inside:avoid"><input type="checkbox" name="c_${esc(p.id)}" ${(cur?cur.includes(p.id):auto(p))?"checked":""}> ${esc(p.ten)}${p.chucVu?` <span class="mut">(${esc(p.chucVu)})</span>`:""}</label>`).join("")}</div><label class="chk"><input type="checkbox" name="goc"> Trở về mặc định (tự lấy Trưởng Trạm, Phó Trưởng Trạm)</label>`,"Lưu",v=>{
     if(v.goc){ try{localStorage.removeItem(LTE_CH);}catch{} } else { const ids=Object.keys(v).filter(k=>k.startsWith("c_")).map(k=>k.slice(2)); try{localStorage.setItem(LTE_CH,JSON.stringify(ids));}catch{} }
     ltePage(m); }); }
 const lteMon=d=>{ const t=d?new Date(d+"T00:00"):new Date(); return ymd(new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+6)%7))); };
@@ -2585,8 +2585,12 @@ function ltePage(m){
   /* Trạm, trực ban, trực xử lý: mọi CBCS trừ người thuộc 3 tổ địa bàn; trực chỉ huy: Trưởng Trạm, Phó Trạm trưởng hoặc người khác */
   const ngoaiDB=P.filter(p=>!["dx","ta","sc"].includes(lttHang(p.id))), o2=L=>`<option value="">+ Thêm</option>${L.map(p=>`<option value="${esc(p.id)}">${esc(p.ten)}</option>`).join("")}`;
   const LDs=lteChList(); const LD=P.filter(p=>LDs?LDs.includes(p.id):(bmData().truong===p.id||/trưởng trạm|phó trạm/i.test(String(p.chucVu||"")))&&!["dx","ta","sc"].includes(lttHang(p.id))).sort((a,b)=>(bmData().truong===b.id)-(bmData().truong===a.id)||(lttCv(a.id)==="TT"?-1:0)-(lttCv(b.id)==="TT"?-1:0));
-  const chSel=(d,cur)=>`<select data-ch="${d}" aria-label="Trực chỉ huy"><option value="">(Để trống)</option><optgroup label="Chỉ huy Trạm">${LD.map(p=>`<option value="${esc(p.id)}"${cur===p.id?" selected":""}>${esc(p.ten)}${lttCv(p.id)?` (${lttCv(p.id)})`:""}</option>`).join("")}</optgroup><optgroup label="Lựa chọn khác">${P.filter(p=>!LD.includes(p)).map(p=>`<option value="${esc(p.id)}"${cur===p.id?" selected":""}>${esc(p.ten)}</option>`).join("")}</optgroup></select>`;
-  const OPT=Object.fromEntries(LTE_R.map(([k])=>[k,["tram","c1","c2","xl"].includes(k)?o2(ngoaiDB):opt(k)]));
+  const chSel=(d,cur)=>`<select data-ch="${d}" aria-label="Trực chỉ huy"><option value="">(Để trống)</option>${LD.map(p=>`<option value="${esc(p.id)}"${cur===p.id?" selected":""}>${esc(p.ten)}${lttCv(p.id)?` (${lttCv(p.id)})`:""}</option>`).join("")}${cur&&!LD.some(p=>p.id===cur)?`<option value="${esc(cur)}" selected>${esc(cbName(cur))}</option>`:""}</select>`;
+  /* hàng Trạm, trực ban: bỏ chỉ huy và lao động hợp đồng (LĐHĐ) */
+  const hd=p=>/lđhđ|lao động hợp đồng/i.test(String(p.chucVu||"")+" "+String(p.capBac||"")), ldId=new Set(LD.map(p=>p.id)), tramL=ngoaiDB.filter(p=>!ldId.has(p.id)&&!hd(p));
+  /* hàng tổ địa bàn: chỉ người thuộc đúng tổ đó theo sơ đồ bộ máy */
+  const toL=k=>P.filter(p=>lttHang(p.id)===k);
+  const OPT=Object.fromEntries(LTE_R.map(([k])=>[k,["tram","c1","c2"].includes(k)?o2(tramL):k==="xl"?o2(ngoaiDB):["dx","ta","sc"].includes(k)?o2(toL(k)):opt(k)]));
   const sl=d=>{ const o=lteD[d]; return lteUq([...o.ch,...o.tram,...o.dx,...o.ta,...o.sc,...o.c1,...o.c2]).length; };
   const trung=d=>{ const o=lteD[d], seen={}, t=new Set(); for(const k of ["ch","tram","dx","ta","sc","xl"])for(const id of o[k]){ if(seen[id])t.add(id); seen[id]=1; } for(const id of [...o.c1,...o.c2])if(o.c1.includes(id)&&o.c2.includes(id))t.add(id); return t; };
   m.innerHTML=`<div class="top"><h2>Lập lịch trực tuần</h2><div class="row"><button id="lteBack">‹ Lịch tháng</button>${ed?'<button id="lteChCfg">Danh sách chỉ huy</button><button id="lteCopy">Chép tuần trước</button><button class="pri" id="lteSave">Lưu lịch tuần</button>':""}${xu?'<button id="lteW">Xuất Word, PDF</button>':""}</div></div>
