@@ -1034,7 +1034,7 @@ function bcnPush(force){ const w=bcnFrame?.contentWindow, j=JSON.stringify(bcnSV
 /* danh sách người theo tổ: ưu tiên tính trực tiếp từ sơ đồ bộ máy (khi đọc được CBCS), nếu không thì dùng bản đã lưu */
 function bmDsNow(){ const sv=data.bomay.find(x=>x.id==="tram"); if(data.cbcs.length&&sv)return bmDs(bmData()); return Array.isArray(sv?.ds)?sv.ds:(data.cbcs.length?bmDs(bmData()):[]); }
 /* tự cập nhật bản đã lưu (để cán bộ không xem được CBCS cũng thấy đủ thành viên các tổ) */
-const APP_VER="25/12/2026 – 10:00";
+const APP_VER="25/12/2026 – 10:15";
 const TCSS="<style>table th,table td{text-align:center!important;vertical-align:middle!important}</style>";
 let bmSyncKey="";
 function bmDsSync(){ if(!me||!loaded.bomay||!loaded.cbcs||!data.cbcs.length||!canM(me,"cbcs","sua"))return; const sv=data.bomay.find(x=>x.id==="tram"); if(!sv)return;
@@ -1847,15 +1847,14 @@ function ttView(l,D){
   const x=box.querySelector("#ttX"); if(x)x.onclick=()=>{ const t=new Date(), a=D.a||ymd(new Date(t.getFullYear(),t.getMonth(),1)), b=D.b||ymd(new Date(t.getFullYear(),t.getMonth()+1,0)); ttXlsx(tkF.tt,label,a,b,false); };
 }
 /* ----- CHẤM ĐIỂM KPI TTKS: tự chấm điểm từng tổ theo thang 10 từ số liệu Thống kê, so sánh ----- */
-const KPI_C=[["bc","Chuyên cần báo cáo","Số ngày có báo cáo của tổ (so với tổ có nhiều ngày báo cáo nhất)",1.5],
-  ["tx","PT kiểm soát","Số phương tiện dừng kiểm soát bình quân mỗi ngày có báo cáo",2],
-  ["vp","Vi phạm phát hiện","Số vi phạm lập biên bản bình quân mỗi ngày",2],
-  ["rate","Tỷ lệ phát hiện","Vi phạm / phương tiện kiểm soát (%)",1],
-  ["tr","Lỗi trọng tâm","Cồn, tốc độ, quá tải, ma túy, không chấp hành KT cồn bình quân mỗi ngày",1.5],
-  ["kd","Xe KDVT","Xe kinh doanh vận tải vi phạm bình quân mỗi ngày",0.5],
-  ["ct","Chỉ tiêu trường hợp/ca","Số vi phạm lập biên bản so với chỉ tiêu: mỗi lượt CBCS 2 trường hợp trên 1 ca TTKS (Số lượt × 2; ca 3 người phải đạt 6 trường hợp). Đạt hoặc vượt chỉ tiêu được trọn điểm",1],
+const KPI_C=[["vp","Vi phạm phát hiện","Số vi phạm lập biên bản bình quân mỗi ngày",2.5],
+  ["rate","Tỷ lệ phát hiện","Vi phạm / phương tiện kiểm soát (%)",1.5],
+  ["tr","Lỗi trọng tâm","Cồn, tốc độ, quá tải, ma túy, không chấp hành KT cồn bình quân mỗi ngày",2],
+  ["hs","Lứa tuổi học sinh vi phạm","Số trường hợp lứa tuổi học sinh vi phạm bình quân mỗi ngày",1],
+  ["kd","Xe KDVT","Xe kinh doanh vận tải vi phạm bình quân mỗi ngày",1],
+  ["ct","Chỉ tiêu trường hợp/ca","Số vi phạm lập biên bản so với chỉ tiêu: mỗi lượt CBCS 2 trường hợp trên 1 ca TTKS (Số lượt × 2; ca 3 người phải đạt 6 trường hợp). Đạt hoặc vượt chỉ tiêu được trọn điểm",1.5],
   ["pn","Phạt nguội","Trường hợp ghi hình phạt nguội bình quân mỗi ngày",0.5]];
-const KPI_KEY="kpiTrongSo_v1";
+const KPI_KEY="kpiTrongSo_v2";
 function kpiW(){ let o={}; try{o=JSON.parse(localStorage.getItem(KPI_KEY)||"{}")||{};}catch{} return Object.fromEntries(KPI_C.map(([k,,,w])=>[k,Number.isFinite(+o[k])&&+o[k]>=0?+o[k]:w])); }
 const kpiLoai=s=>s>=9?"Xuất sắc":s>=7.5?"Tốt":s>=6?"Khá":s>=5?"Đạt":"Chưa đạt";
 const kpiMau=s=>s>=9?"#15803d":s>=7.5?"#2563eb":s>=6?"#ca8a04":s>=5?"#ea580c":"#dc2626";
@@ -1863,7 +1862,7 @@ function kpiData(){
   const D=tkData(), W=kpiW(), sw=Object.values(W).reduce((p,v)=>p+v,0)||1, t=ymd(new Date());
   const a=D.a, b=D.b&&D.b<t?D.b:t; let nd=0; if(a&&b>=a){ for(let d=new Date(a+"T00:00");ymd(d)<=b;d.setDate(d.getDate()+1))nd++; }
   const rows=D.rows.filter(r=>r.to!=="Chưa ghi tổ").map(r=>{ const d=r.days||0, per=v=>d?v/d:0;
-    return {...r, val:{bc:d, tx:per(r.tx), vp:per(r.vp), rate:r.tx?r.vp/r.tx*100:0, tr:per(r.tr||0), kd:per(r.kd||0), ct:r.ct?r.vp/r.ct*100:0, pn:per(r.pn)}}; });
+    return {...r, val:{bc:d, tx:per(r.tx), vp:per(r.vp), rate:r.tx?r.vp/r.tx*100:0, tr:per(r.tr||0), hs:per(r.hs||0), kd:per(r.kd||0), ct:r.ct?r.vp/r.ct*100:0, pn:per(r.pn)}}; });
   const mx=Object.fromEntries(KPI_C.map(([k])=>[k,Math.max(0,...rows.map(r=>r.val[k]))]));
   /* tiêu chí mà không tổ nào có số liệu thì bỏ qua, điểm của nó chia lại cho các tiêu chí còn lại */
   const on=Object.fromEntries(KPI_C.map(([k])=>[k,(k==="ct"?rows.some(r=>r.ct>0):mx[k]>0)&&W[k]>0])), sw2=KPI_C.reduce((p,[k])=>p+(on[k]?W[k]:0),0)||sw;
@@ -1872,7 +1871,7 @@ function kpiData(){
   rows.sort((x,y)=>y.kpi-x.kpi||String(x.to).localeCompare(String(y.to),"vi",{numeric:true}));
   return {a:D.a,b:D.b,nd,W,sw,rows,nRep:D.nRep,on,mxp};
 }
-const kpiN=(v,k)=>{ const r=k==="fine"||k==="tr"||k==="kd"||k==="pn"||k==="rate"?Math.round(v*100)/100:Math.round(v*10)/10; return r.toLocaleString("vi-VN"); };
+const kpiN=(v,k)=>{ const r=k==="hs"||k==="fine"||k==="tr"||k==="kd"||k==="pn"||k==="rate"?Math.round(v*100)/100:Math.round(v*10)/10; return r.toLocaleString("vi-VN"); };
 function kpiPage(m){
   m.innerHTML=`<div class="top"><h2>Chấm điểm KPI TTKS</h2><div class="row">${canM(me,"tk","xuat")?'<button id="kpX">Xuất Excel</button>':""}<button id="kpP">In</button><button id="kpW">Trọng số</button></div></div>
   <p class="mut" style="margin:-6px 0 12px">Máy tự động chấm điểm KPI tuần tra, kiểm soát của từng tổ theo thang điểm 10, từ số liệu của mục Thống kê, so sánh (báo cáo ngày đã lưu).</p>
